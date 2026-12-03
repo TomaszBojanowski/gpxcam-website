@@ -436,6 +436,22 @@ test("the preview gpxcam's README shows is here: one picture for both themes, tr
   assert.ok(chunks.includes("ALPH"), "a transparent background");
 });
 
+test("the README preview is cropped to the prints and their shadow: no empty row at its top or bottom", async () => {
+  const { context, page } = await open("/", 1280, "light");
+  const edges = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = "/preview/readme.webp";
+    await image.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+    const draw = canvas.getContext("2d");
+    draw.drawImage(image, 0, 0);
+    const opaque = (y) => draw.getImageData(0, y, image.width, 1).data.some((value, i) => i % 4 === 3 && value > 0);
+    return [opaque(0), opaque(image.height - 1)];
+  });
+  assert.deepEqual(edges, [true, true]);
+  await context.close();
+});
+
 test("/card/ sends the visitor on to the card page", async () => {
   const card = read("card/index.html");
   assert.match(card, new RegExp(`<meta http-equiv="refresh" content="0; url=${TOOL}">`));
