@@ -20,6 +20,9 @@ those of its README.md, and the colours those of its card page. `npm run screens
 screenshots for review. `npm run live` checks the published site and every link to another site; GitHub runs it
 once a week.
 
+After a change to the gallery, `node tools/map.mjs` redraws the map "Where they were taken" from it (a dot at
+the centre of each region the prints name); the tests say when the page's map is out of date.
+
 ## License
 
 The code and the text: GNU GPL v3.0, see [LICENSE](LICENSE).

@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 
 import { chromium } from "playwright-core";
 
+import { REGIONS, galleryPlaces, mapBlock } from "../tools/map.mjs";
 import { SITE, loadImages, serveSite } from "../tools/serve.mjs";
 
 const GPXCAM = process.env.GPXCAM_DIR || new URL("../../gpxcam-t1000e/", import.meta.url).pathname;
@@ -17,8 +18,6 @@ const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
 const PAGES = ["index.html", "card/index.html"];
 const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 const WIDTHS = [320, 360, 768, 1280];
-// The regions a print's back may name: a whole region, never a town (the map's dots stand at their centres).
-const REGIONS = ["Aragon, Spain", "Navarre, Spain", "Basque Country, Spain", "Pomerania, Poland"];
 const SCHEMES = ["light", "dark"];
 
 const read = (path) => readFileSync(join(SITE, path), "utf8");
@@ -308,8 +307,17 @@ test("each print of the gallery says on its back that gpxcam located it, and nam
   for (const back of backs) {
     assert.deepEqual(Object.keys(back), ["Camera", "Lens", "Taken", "Position", "Region"]);
     assert.equal(back.Position, "located by gpxcam");
-    assert.ok(REGIONS.includes(back.Region), back.Region);
+    assert.ok(back.Region in REGIONS, `${back.Region}: a whole region of tools/map.mjs, never a town`);
   }
+});
+
+test("the map has a dot at the centre of each region the gallery names, numbered as in its legend", () => {
+  const start = html.indexOf("<!-- map: made by tools/map.mjs from the gallery -->");
+  assert.ok(start >= 0, "the map's comments");
+  const end = html.indexOf("<!-- /map -->") + "<!-- /map -->".length;
+  assert.equal(html.slice(start, end), mapBlock(html), "the page's map as node tools/map.mjs makes it");
+  const regions = [...new Set(galleryPlaces(html).map((print) => print.region))];
+  assert.equal((html.slice(start, end).match(/<g class="dot">/g) || []).length, regions.length);
 });
 
 test("a print of the gallery turns over with the keyboard, shows its back, and turns back", async () => {
