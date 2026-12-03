@@ -17,6 +17,8 @@ const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
 const PAGES = ["index.html", "card/index.html"];
 const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 const WIDTHS = [320, 360, 768, 1280];
+// The regions a print's back may name: a whole region, never a town (the map's dots stand at their centres).
+const REGIONS = ["Aragon, Spain", "Navarre, Spain", "Basque Country, Spain", "Pomerania, Poland"];
 const SCHEMES = ["light", "dark"];
 
 const read = (path) => readFileSync(join(SITE, path), "utf8");
@@ -292,9 +294,57 @@ test("the handwriting is the site's own Caveat, with its licence, and the only f
     await page.goto(site.origin + "/", { waitUntil: "load" });
     assert.ok((await page.evaluate(() => document.fonts.load('500 23px "Caveat"'))).length > 0, `the font loaded, ${scheme}`);
     assert.deepEqual(fonts, [`${site.origin}/fonts/caveat.woff2`], scheme);
-    for (const caption of await page.locator(".print figcaption").all()) {
+    for (const caption of await page.locator(".print figcaption, .print .caption").all()) {
       assert.match(await caption.evaluate((element) => getComputedStyle(element).fontFamily), /^"?Caveat"?,/, scheme);
     }
+    await context.close();
+  }
+});
+
+test("each print of the gallery says on its back that gpxcam located it, and names a whole region", () => {
+  const backs = [...html.matchAll(/<div class="back">([\s\S]*?)<\/div>/g)].map((m) =>
+    Object.fromEntries([...m[1].matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map((d) => [d[1], d[2]])));
+  assert.ok(backs.length >= 6, `${backs.length} backs`);
+  for (const back of backs) {
+    assert.deepEqual(Object.keys(back), ["Camera", "Lens", "Taken", "Position", "Region"]);
+    assert.equal(back.Position, "located by gpxcam");
+    assert.ok(REGIONS.includes(back.Region), back.Region);
+  }
+});
+
+test("a print of the gallery turns over with the keyboard, shows its back, and turns back", async () => {
+  const { context, page } = await open("/", 1280, "light");
+  const print = page.locator(".gallery details").first();
+  await print.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await print.getAttribute("open"), "");
+  assert.ok(await print.locator(".back").isVisible());
+  assert.ok(!(await print.locator("summary img").isVisible()));
+  await page.keyboard.press("Enter");
+  assert.equal(await print.getAttribute("open"), null);
+  assert.ok(await print.locator("summary img").isVisible());
+  await context.close();
+});
+
+test("a print turns with a short motion, and without one when less motion is asked for", async () => {
+  for (const [motion, expected] of [["no-preference", "turn"], ["reduce", "none"]]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: motion });
+    const page = await context.newPage();
+    await page.goto(site.origin + "/", { waitUntil: "load" });
+    const print = page.locator(".gallery details").first();
+    await print.locator("summary").click();
+    assert.equal(await print.locator(".back").evaluate((back) => getComputedStyle(back).animationName), expected, motion);
+    await context.close();
+  }
+});
+
+test("on a phone the gallery scrolls sideways and the page does not; on a computer it is a grid within the page", async () => {
+  for (const [width, sideways] of [[390, true], [1280, false]]) {
+    const { context, page } = await open("/", width, "light");
+    const [overflow, inner, outer] = await page.locator(".gallery").evaluate((gallery) =>
+      [getComputedStyle(gallery).overflowX, gallery.scrollWidth, gallery.clientWidth]);
+    assert.equal(overflow === "auto" && inner > outer, sideways, `${width} px: ${overflow}, ${inner} in ${outer}`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`);
     await context.close();
   }
 });
