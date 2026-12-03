@@ -93,6 +93,9 @@ function webpInfo(data) {
   return { chunks, size: [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff] };
 }
 
+// The images of the page and the previews of the site shown elsewhere, as paths in site/.
+const siteImages = () => ["images", "preview"].flatMap((dir) => readdirSync(join(SITE, dir)).map((name) => `${dir}/${name}`));
+
 // ---- The files, read as text ----
 
 test("the pages have no scripts, no inline styles, and a policy that allows only the site's own files", () => {
@@ -182,9 +185,8 @@ test("no serial numbers, addresses or positions on the site", () => {
 });
 
 test("the photos carry no metadata, and each srcset width is the file's", () => {
-  const images = readdirSync(join(SITE, "images"));
-  for (const name of images) {
-    const data = readFileSync(join(SITE, "images", name));
+  for (const name of siteImages()) {
+    const data = readFileSync(join(SITE, name));
     if (name.endsWith(".jpg")) {
       // Only the JFIF header (APP0); no EXIF or XMP (APP1), ICC (APP2), IPTC (APP13) or comments.
       assert.deepEqual(jpegInfo(data).markers.filter((m) => m >= 0xe1 && m <= 0xef || m === 0xfe), [], name);
@@ -361,10 +363,10 @@ test("on a phone the gallery scrolls sideways and the page does not; on a comput
 
 test("every image of the site has its licence in the README", () => {
   const section = readFileSync(new URL("../README.md", import.meta.url), "utf8").split("## License")[1];
-  const patterns = [...section.matchAll(/`(site\/images\/[^`]+)`/g)]
+  const patterns = [...section.matchAll(/`(site\/(?:images|preview)\/[^`]+)`/g)]
     .map((m) => new RegExp(`^${m[1].replace(/[.]/g, "\\.").replace(/\*/g, "[^/]*")}$`));
-  for (const name of readdirSync(join(SITE, "images"))) {
-    assert.ok(patterns.some((pattern) => pattern.test(`site/images/${name}`)), name);
+  for (const name of siteImages()) {
+    assert.ok(patterns.some((pattern) => pattern.test(`site/${name}`)), name);
   }
 });
 
@@ -407,6 +409,25 @@ test("the menu: six entries on a phone, all of them in one line on a computer", 
 
 test("the page shows photos only: no grey print waiting for one", () => {
   assert.doesNotMatch(html, /class="[^"]*\bplaceholder\b|photo to come|to deliver/i);
+});
+
+test("a shared link shows a preview: og:image is the site's own 1200 × 630 JPEG, with its size, alt and a large card", () => {
+  const meta = (key) => new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)">`).exec(html)?.[1];
+  assert.equal(meta("og:image"), "https://gpxcam.bojanowski.me/preview/og.jpg");
+  assert.deepEqual([meta("og:image:width"), meta("og:image:height")], ["1200", "630"]);
+  assert.ok(meta("og:image:alt"));
+  assert.equal(meta("twitter:card"), "summary_large_image");
+  assert.deepEqual(jpegInfo(readFileSync(join(SITE, "preview/og.jpg"))).size, [1200, 630]);
+});
+
+test("the previews gpxcam's README shows are here, light and dark, 1280 px wide", () => {
+  const readme = readFileSync(join(GPXCAM, "README.md"), "utf8");
+  for (const [, path] of readme.matchAll(/https:\/\/gpxcam\.bojanowski\.me\/([^"'()\s]+\.(?:webp|jpg|png))/g)) {
+    assert.ok(existsSync(join(SITE, path)), path);
+  }
+  for (const theme of ["light", "dark"]) {
+    assert.equal(webpInfo(readFileSync(join(SITE, `preview/readme-${theme}.webp`))).size[0], 1280, theme);
+  }
 });
 
 test("/card/ sends the visitor on to the card page", async () => {

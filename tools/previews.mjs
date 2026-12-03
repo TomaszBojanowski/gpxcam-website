@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// The previews of the site shown elsewhere: node tools/previews.mjs (needs Chromium and ImageMagick's magick).
+// Writes site/preview/readme-light.webp and readme-dark.webp (the pile of prints alone, 1280 px wide, for
+// gpxcam-t1000e's README, whose own text stands above it) and og.jpg (1200 × 630, the picture of a shared link), all
+// without metadata.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { chromium } from "playwright-core";
+
+import { serveSite } from "./serve.mjs";
+
+const OUT = fileURLToPath(new URL("../site/preview/", import.meta.url));
+const CHROMIUM = process.env.CHROMIUM ||
+  ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((path) => existsSync(path));
+const SHARE = { width: 1200, height: 630 };
+const PILE = { width: 640, margin: 24, scale: 2 }; // 640 CSS px around the pile at 2x: 1280 px, sharp on dense screens
+
+// The pile of prints alone, with its tilted corners and the page's paper around it, as a PNG in this scheme.
+async function pile(browser, origin, scheme) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: PILE.scale,
+    colorScheme: scheme });
+  await page.goto(origin + "/", { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.load('500 23px "Caveat"'));
+  const box = await page.locator(".pile").boundingBox();
+  const png = await page.screenshot({ animations: "disabled", clip: { x: box.x + box.width / 2 - PILE.width / 2,
+    y: box.y - PILE.margin, width: PILE.width, height: box.height + 2 * PILE.margin } });
+  await page.close();
+  return png;
+}
+
+// The picture of a shared link: the light page's top alone, centred in 1200 × 630, on the page's own paper.
+async function share(browser, origin) {
+  const page = await browser.newPage({ viewport: { width: SHARE.width, height: SHARE.height }, colorScheme: "light" });
+  await page.goto(origin + "/", { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.load('500 23px "Caveat"'));
+  await page.evaluate((height) => {
+    document.querySelector(".toc").style.visibility = "hidden";
+    const hero = document.querySelector(".hero");
+    const content = hero.getBoundingClientRect().height - parseFloat(getComputedStyle(hero).paddingTop);
+    hero.style.paddingTop = `${Math.max(0, (height - content) / 2)}px`;
+  }, SHARE.height);
+  const png = await page.screenshot({ animations: "disabled" });
+  await page.close();
+  return png;
+}
+
+const magick = (png, ...args) => execFileSync("magick", ["png:-", "-strip", ...args], { input: png });
+
+mkdirSync(OUT, { recursive: true });
+const site = await serveSite();
+const browser = await chromium.launch({ executablePath: CHROMIUM });
+try {
+  for (const scheme of ["light", "dark"]) {
+    magick(await pile(browser, site.origin, scheme), "-quality", "80", join(OUT, `readme-${scheme}.webp`));
+  }
+  magick(await share(browser, site.origin), "-quality", "84", "-interlace", "JPEG", join(OUT, "og.jpg"));
+} finally {
+  await browser.close();
+  site.server.close();
+}
