@@ -388,6 +388,25 @@ test("the first view and the whole page stay light", async () => {
   assert.ok(whole <= PAGE_BYTES, `whole page ${whole} B`);
 });
 
+test("the menu: six entries on a phone, all of them in one line on a computer", async () => {
+  const visible = async (page) => {
+    const links = [];
+    for (const link of await page.locator(".toc a").all()) {
+      if (await link.isVisible()) links.push({ text: await link.textContent(), y: (await link.boundingBox()).y });
+    }
+    return links;
+  };
+  let { context, page } = await open("/", 390, "light");
+  assert.deepEqual((await visible(page)).map((link) => link.text),
+    ["What it is", "Photos", "Cameras", "Get started", "Desktop app", "Support"]);
+  await context.close();
+  ({ context, page } = await open("/", 1280, "light"));
+  const links = await visible(page);
+  assert.equal(links.length, await page.locator(".toc a").count());
+  assert.equal(new Set(links.map((link) => link.y)).size, 1, "one line");
+  await context.close();
+});
+
 test("/card/ sends the visitor on to the card page", async () => {
   const card = read("card/index.html");
   assert.match(card, new RegExp(`<meta http-equiv="refresh" content="0; url=${TOOL}">`));
