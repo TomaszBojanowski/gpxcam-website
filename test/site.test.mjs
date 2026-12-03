@@ -89,8 +89,12 @@ function webpInfo(data) {
     chunks.push(data.toString("latin1", at, at + 4));
     at += 8 + length + (length & 1);
   }
-  // A lossy file without VP8X: its frame header after the RIFF header, the chunk header and the start code.
-  return { chunks, size: [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff] };
+  // The extended format (VP8X: transparency) gives the canvas and flags for ICC, EXIF and XMP; a plain lossy file has
+  // its frame header after the RIFF header, the chunk header and the start code.
+  if (chunks[0] === "VP8X") {
+    return { chunks, flags: data[20], size: [1 + data.readUIntLE(24, 3), 1 + data.readUIntLE(27, 3)] };
+  }
+  return { chunks, flags: 0, size: [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff] };
 }
 
 // The images of the page and the previews of the site shown elsewhere, as paths in site/.
@@ -195,7 +199,9 @@ test("the photos carry no metadata, and each srcset width is the file's", () => 
       assert.doesNotMatch(data.toString("utf8"), /<metadata|<script|<image|href=|url\((?!#)/, name);
     } else {
       // The image alone, lossy or lossless: no EXIF, XMP or ICC chunks.
-      assert.ok(["VP8 ", "VP8L"].includes(webpInfo(data).chunks.join()), name);
+      const { chunks, flags } = webpInfo(data);
+      assert.deepEqual(chunks.filter((chunk) => !["VP8X", "ALPH", "VP8 ", "VP8L"].includes(chunk)), [], name);
+      assert.equal(flags & (0x20 | 0x08 | 0x04), 0, `${name}: ICC, EXIF or XMP flagged`);
     }
   }
   const sets = [...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")))
@@ -420,14 +426,14 @@ test("a shared link shows a preview: og:image is the site's own 1200 × 630 JPEG
   assert.deepEqual(jpegInfo(readFileSync(join(SITE, "preview/og.jpg"))).size, [1200, 630]);
 });
 
-test("the previews gpxcam's README shows are here, light and dark, 1280 px wide", () => {
+test("the preview gpxcam's README shows is here: one picture for both themes, transparent around, 1280 px wide", () => {
   const readme = readFileSync(join(GPXCAM, "README.md"), "utf8");
   for (const [, path] of readme.matchAll(/https:\/\/gpxcam\.bojanowski\.me\/([^"'()\s]+\.(?:webp|jpg|png))/g)) {
     assert.ok(existsSync(join(SITE, path)), path);
   }
-  for (const theme of ["light", "dark"]) {
-    assert.equal(webpInfo(readFileSync(join(SITE, `preview/readme-${theme}.webp`))).size[0], 1280, theme);
-  }
+  const { chunks, size } = webpInfo(readFileSync(join(SITE, "preview/readme.webp")));
+  assert.equal(size[0], 1280);
+  assert.ok(chunks.includes("ALPH"), "a transparent background");
 });
 
 test("/card/ sends the visitor on to the card page", async () => {

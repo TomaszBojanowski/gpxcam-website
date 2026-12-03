@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The previews of the site shown elsewhere: node tools/previews.mjs (needs Chromium and ImageMagick's magick).
-// Writes site/preview/readme-light.webp and readme-dark.webp (the pile of prints alone, 1280 px wide, for
-// gpxcam-t1000e's README, whose own text stands above it) and og.jpg (1200 × 630, the picture of a shared link), all
-// without metadata.
+// Writes site/preview/readme.webp (the pile of prints alone, 1280 px wide, on a transparent background that suits
+// both of GitHub's themes, for gpxcam-t1000e's README, whose own text stands above it) and og.jpg (1200 × 630, the
+// picture of a shared link), all without metadata.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,14 +18,16 @@ const CHROMIUM = process.env.CHROMIUM ||
 const SHARE = { width: 1200, height: 630 };
 const PILE = { width: 640, margin: 24, scale: 2 }; // 640 CSS px around the pile at 2x: 1280 px, sharp on dense screens
 
-// The pile of prints alone, with its tilted corners and the page's paper around it, as a PNG in this scheme.
-async function pile(browser, origin, scheme) {
+// The pile of prints alone, light, with its tilted corners and shadows on a transparent background, as a PNG.
+async function pile(browser, origin) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: PILE.scale,
-    colorScheme: scheme });
+    colorScheme: "light" });
   await page.goto(origin + "/", { waitUntil: "load" });
   await page.evaluate(() => document.fonts.load('500 23px "Caveat"'));
+  await page.evaluate(() => { document.documentElement.style.background = document.body.style.background = "none"; });
   const box = await page.locator(".pile").boundingBox();
-  const png = await page.screenshot({ animations: "disabled", clip: { x: box.x + box.width / 2 - PILE.width / 2,
+  const png = await page.screenshot({ animations: "disabled", omitBackground: true, clip: {
+    x: box.x + box.width / 2 - PILE.width / 2,
     y: box.y - PILE.margin, width: PILE.width, height: box.height + 2 * PILE.margin } });
   await page.close();
   return png;
@@ -53,9 +55,7 @@ mkdirSync(OUT, { recursive: true });
 const site = await serveSite();
 const browser = await chromium.launch({ executablePath: CHROMIUM });
 try {
-  for (const scheme of ["light", "dark"]) {
-    magick(await pile(browser, site.origin, scheme), "-quality", "80", join(OUT, `readme-${scheme}.webp`));
-  }
+  magick(await pile(browser, site.origin), "-quality", "80", join(OUT, "readme.webp"));
   magick(await share(browser, site.origin), "-quality", "84", "-interlace", "JPEG", join(OUT, "og.jpg"));
 } finally {
   await browser.close();
