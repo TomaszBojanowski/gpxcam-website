@@ -346,12 +346,14 @@ test("a print turns with a short motion, and without one when less motion is ask
   }
 });
 
-test("on a phone the gallery scrolls sideways and the page does not; on a computer it is a grid within the page", async () => {
+test("on a phone the gallery and How you carry it scroll sideways and the page does not; on a computer they do not", async () => {
   for (const [width, sideways] of [[390, true], [1280, false]]) {
     const { context, page } = await open("/", width, "light");
-    const [overflow, inner, outer] = await page.locator(".gallery").evaluate((gallery) =>
-      [getComputedStyle(gallery).overflowX, gallery.scrollWidth, gallery.clientWidth]);
-    assert.equal(overflow === "auto" && inner > outer, sideways, `${width} px: ${overflow}, ${inner} in ${outer}`);
+    for (const row of [".gallery", ".carry"]) {
+      const [overflow, inner, outer] = await page.locator(row).evaluate((list) =>
+        [getComputedStyle(list).overflowX, list.scrollWidth, list.clientWidth]);
+      assert.equal(overflow === "auto" && inner > outer, sideways, `${row}, ${width} px: ${overflow}, ${inner} in ${outer}`);
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`);
     await context.close();
   }
