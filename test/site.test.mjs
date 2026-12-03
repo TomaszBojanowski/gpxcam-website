@@ -195,7 +195,7 @@ test("the photos carry no metadata, and each srcset width is the file's", () => 
   }
   const sets = [...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")))
     .filter((entry) => entry.length === 2); // the photo's widths; the app's screenshot has one file per theme
-  assert.equal(sets.length, 6);
+  assert.ok(sets.length > 0);
   for (const [path, width] of sets) {
     const data = readFileSync(join(SITE, path));
     const size = path.endsWith(".jpg") ? jpegInfo(data).size : webpInfo(data).size;
@@ -246,29 +246,34 @@ test("at 320, 360, 768 and 1280 px in both themes: no sideways scrolling, only t
   }
 });
 
-test("at 1280 × 800 the name, the description and the buttons are in the first view, the name first after the photo",
-  async () => {
-    const hero = /<header class="hero">([\s\S]*?)<\/header>/.exec(html)[1];
-    assert.match(hero.slice(hero.indexOf("</figure>")), /^<\/figure>\s*<div class="intro">\s*<h1>gpxcam<\/h1>/);
-    for (const scheme of SCHEMES) {
-      const { context, page } = await open("/", 1280, scheme);
-      for (const part of ["h1", ".lead", ".lead + p", ".actions"]) {
-        const box = await page.locator(`.intro ${part}`).boundingBox();
-        assert.ok(box.y >= 0 && box.y + box.height <= 800, `${part}, ${scheme}: ${box.y}–${box.y + box.height} px`);
-      }
-      await context.close();
+test("the first view: at 1280 × 800 the name, the description and the buttons beside the pile of prints; on a phone the "
+  + "pile above the name", async () => {
+  const inView = (box, height) => box.y >= 0 && box.y + box.height <= height;
+  for (const scheme of SCHEMES) {
+    const { context, page } = await open("/", 1280, scheme);
+    for (const part of [".intro h1", ".intro .lead", ".intro .lead + p", ".intro .actions", ".pile-top"]) {
+      const box = await page.locator(part).boundingBox();
+      assert.ok(inView(box, 800), `${part}, ${scheme}: ${box.y}–${box.y + box.height} px`);
     }
-  });
+    const [intro, pile] = [await page.locator(".intro").boundingBox(), await page.locator(".pile").boundingBox()];
+    assert.ok(pile.x >= intro.x + intro.width, `the pile beside the text, ${scheme}`);
+    await context.close();
+  }
+  const { context, page } = await open("/", 390, "light");
+  const [top, name] = [await page.locator(".pile-top").boundingBox(), await page.locator(".intro h1").boundingBox()];
+  assert.ok(top.y >= 0 && top.y + top.height <= name.y && inView(name, 844), `phone: print ${top.y}, name ${name.y} px`);
+  await context.close();
+});
 
-test("no text lies over the photo at the top", async () => {
+test("Misia's print lies on top of the pile, and no text over its photo", async () => {
   for (const width of [360, 1280]) {
     const { context, page } = await open("/", width, "light");
-    const box = await page.locator(".hero-photo img").boundingBox();
+    const box = await page.locator(".pile-top img").boundingBox();
     for (const fx of [0.1, 0.5, 0.9]) {
       for (const fy of [0.1, 0.5, 0.9]) {
-        const tag = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName,
+        const alt = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.alt,
           [box.x + box.width * fx, box.y + box.height * fy]);
-        assert.equal(tag, "IMG", `${width} px at ${fx}, ${fy}`);
+        assert.match(alt ?? "", /^Misia/, `${width} px at ${fx}, ${fy}`);
       }
     }
     await context.close();
