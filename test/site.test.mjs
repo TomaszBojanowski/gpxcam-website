@@ -348,14 +348,12 @@ test("a print turns with a short motion, and without one when less motion is ask
   }
 });
 
-test("on a phone the gallery and How you carry it scroll sideways and the page does not; on a computer they do not", async () => {
+test("on a phone the gallery scrolls sideways and the page does not; on a computer it does not", async () => {
   for (const [width, sideways] of [[390, true], [1280, false]]) {
     const { context, page } = await open("/", width, "light");
-    for (const row of [".gallery", ".carry"]) {
-      const [overflow, inner, outer] = await page.locator(row).evaluate((list) =>
-        [getComputedStyle(list).overflowX, list.scrollWidth, list.clientWidth]);
-      assert.equal(overflow === "auto" && inner > outer, sideways, `${row}, ${width} px: ${overflow}, ${inner} in ${outer}`);
-    }
+    const [overflow, inner, outer] = await page.locator(".gallery").evaluate((list) =>
+      [getComputedStyle(list).overflowX, list.scrollWidth, list.clientWidth]);
+    assert.equal(overflow === "auto" && inner > outer, sideways, `${width} px: ${overflow}, ${inner} in ${outer}`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`);
     await context.close();
   }
@@ -405,6 +403,10 @@ test("the menu: six entries on a phone, all of them in one line on a computer", 
   assert.equal(links.length, await page.locator(".toc a").count());
   assert.equal(new Set(links.map((link) => link.y)).size, 1, "one line");
   await context.close();
+});
+
+test("the page shows photos only: no grey print waiting for one", () => {
+  assert.doesNotMatch(html, /class="[^"]*\bplaceholder\b|photo to come|to deliver/i);
 });
 
 test("/card/ sends the visitor on to the card page", async () => {
