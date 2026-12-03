@@ -3,8 +3,8 @@
 The website of [gpxcam](https://github.com/TomaszBojanowski/gpxcam-t1000e), firmware for the SenseCAP T1000-E
 that gives a Panasonic LUMIX camera the position from the card's GPS: https://gpxcam.bojanowski.me
 
-Plain HTML and CSS in `site/`: no scripts, no web fonts, nothing loaded from other sites. Light and dark follow
-the system. `/card/` sends visitors on to the card page, which stays at
+Plain HTML and CSS in `site/`: no scripts, nothing loaded from other sites, one handwriting font of its own.
+Light and dark follow the system. `/card/` sends visitors on to the card page, which stays at
 https://tomaszbojanowski.github.io/gpxcam-t1000e/.
 
 ## Tests
@@ -24,3 +24,5 @@ once a week.
 
 The code and the text: GNU GPL v3.0, see [LICENSE](LICENSE).
 The photo of Misia (`site/images/misia-*`) © Tomasz Bojanowski, all rights reserved; it is not covered by the GPL.
+The font Caveat (`site/fonts/caveat.woff2`, cut to the characters the site uses): SIL Open Font License 1.1, see
+[site/fonts/OFL.txt](site/fonts/OFL.txt).

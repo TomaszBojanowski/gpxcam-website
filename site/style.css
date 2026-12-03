@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The colours and radii of the card page (docs/page.css in gpxcam-t1000e), under the same names; the tests compare
-   them. Light and dark follow the system. No web fonts, no scripts. */
+   them. Light and dark follow the system. One font of the site's own for handwriting (fonts/, SIL OFL), no scripts. */
+@font-face { font-family: "Caveat"; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 :root {
   --bg: #f3f4f6;
   --panel: #ffffff;
@@ -17,6 +18,12 @@
   --radius-s: 8px;
   --wrap: 1180px;
   --gutter: 24px;
+  /* Prints: photo paper, ink for the handwriting, a shadow, and the grain of the page's paper. */
+  --paper: #fdfcf8;
+  --ink: #22304a;
+  --print-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 12px 28px rgba(40, 30, 10, 0.2);
+  --grain: url(images/grain-light.svg);
+  --photo-dim: none;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -30,6 +37,11 @@
     --link: #ff5a64;
     --field-line: #5f6b75;
     --shadow: none;
+    --paper: #e6e2d8; /* dimmed, so that a print does not glare on the dark page */
+    --ink: #1d2940;
+    --print-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 16px 34px rgba(0, 0, 0, 0.55);
+    --grain: url(images/grain-dark.svg);
+    --photo-dim: brightness(0.92);
   }
 }
 @media (max-width: 600px) {
@@ -40,7 +52,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--bg) var(--grain);
   color: var(--text);
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
@@ -107,9 +119,14 @@ main section {
 }
 .points { padding-left: 20px; margin: 0; }
 .points li { margin: 6px 0; }
-.what-grid { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: start; }
-.card-photo { margin: 0; }
-.card-photo img { border-radius: var(--radius-s); }
+.what-grid { display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start; }
+
+/* A print: photo paper with a wider bottom edge for a handwritten caption, a shadow and a slight tilt. */
+.print { margin: 0; padding: 10px 10px 8px; background: var(--paper); border-radius: 2px; box-shadow: var(--print-shadow); }
+.print img { filter: var(--photo-dim); }
+.print figcaption { min-height: 34px; padding: 8px 4px 2px; color: var(--ink); font: 500 23px/1.15 "Caveat", cursive; }
+.tilt-left { transform: rotate(-2.2deg); }
+.tilt-right { transform: rotate(1.8deg); }
 .app-shot { margin: 16px 0; max-width: 760px; }
 .app-shot img { border: 1px solid var(--line); border-radius: var(--radius-s); }
 
@@ -145,7 +162,7 @@ footer ul { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 0
 /* Narrow screens: one column; the table's rows as blocks, each cell with its column's name. */
 @media (max-width: 800px) {
   .what-grid { grid-template-columns: 1fr; }
-  .card-photo { max-width: 320px; }
+  .card-photo { max-width: 320px; justify-self: center; }
   .steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {

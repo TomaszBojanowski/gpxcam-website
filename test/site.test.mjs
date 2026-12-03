@@ -15,7 +15,7 @@ const CHROMIUM = process.env.CHROMIUM ||
   ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((path) => existsSync(path));
 const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
 const PAGES = ["index.html", "card/index.html"];
-const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 const WIDTHS = [320, 360, 768, 1280];
 const SCHEMES = ["light", "dark"];
 
@@ -142,7 +142,7 @@ test("the camera table and the list of what the card does are the README's", () 
 test("the colours and radii are the card page's, in both themes", () => {
   const site = themeVariables(css);
   const card = themeVariables(readFileSync(join(GPXCAM, "docs/page.css"), "utf8"));
-  const own = ["--wrap", "--gutter"]; // the site's layout only
+  const own = ["--wrap", "--gutter", "--paper", "--ink", "--print-shadow", "--grain", "--photo-dim"]; // the site's own
   for (const theme of ["light", "dark"]) {
     for (const [name, value] of Object.entries(site[theme])) {
       if (own.includes(name)) continue;
@@ -164,6 +164,7 @@ test("text and edges stand out enough in both themes (WCAG AA)", () => {
       assert.ok(contrast(rgba(c["--field-line"]), ground) >= 3, `edges on the ${name}, ${theme}`); // WCAG 1.4.11
     }
     assert.ok(contrast(rgba(c["--accent-text"]), rgba(c["--accent"])) >= 4.5, `the main button, ${theme}`);
+    assert.ok(contrast(rgba(c["--ink"]), rgba(c["--paper"])) >= 4.5, `handwriting on a print, ${theme}`);
   }
 });
 
@@ -184,6 +185,9 @@ test("the photos carry no metadata, and each srcset width is the file's", () => 
     if (name.endsWith(".jpg")) {
       // Only the JFIF header (APP0); no EXIF or XMP (APP1), ICC (APP2), IPTC (APP13) or comments.
       assert.deepEqual(jpegInfo(data).markers.filter((m) => m >= 0xe1 && m <= 0xef || m === 0xfe), [], name);
+    } else if (name.endsWith(".svg")) {
+      // The paper's grain: a drawing only, nothing it could load or run.
+      assert.doesNotMatch(data.toString("utf8"), /<metadata|<script|<image|href=|url\((?!#)/, name);
     } else {
       // The image alone, lossy or lossless: no EXIF, XMP or ICC chunks.
       assert.ok(["VP8 ", "VP8L"].includes(webpInfo(data).chunks.join()), name);
@@ -266,6 +270,25 @@ test("no text lies over the photo at the top", async () => {
           [box.x + box.width * fx, box.y + box.height * fy]);
         assert.equal(tag, "IMG", `${width} px at ${fx}, ${fy}`);
       }
+    }
+    await context.close();
+  }
+});
+
+test("the handwriting is the site's own Caveat, with its licence, and the only font fetched", async () => {
+  assert.deepEqual([...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1].replace(/\s+/g, " ").trim()),
+    ['font-family: "Caveat"; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 500; font-display: swap;']);
+  assert.match(read("fonts/OFL.txt"), /SIL Open Font License, Version 1\.1/);
+  for (const scheme of SCHEMES) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: scheme });
+    const fonts = [];
+    context.on("request", (request) => request.resourceType() === "font" && fonts.push(request.url()));
+    const page = await context.newPage();
+    await page.goto(site.origin + "/", { waitUntil: "load" });
+    assert.ok((await page.evaluate(() => document.fonts.load('500 23px "Caveat"'))).length > 0, `the font loaded, ${scheme}`);
+    assert.deepEqual(fonts, [`${site.origin}/fonts/caveat.woff2`], scheme);
+    for (const caption of await page.locator(".print figcaption").all()) {
+      assert.match(await caption.evaluate((element) => getComputedStyle(element).fontFamily), /^"?Caveat"?,/, scheme);
     }
     await context.close();
   }
