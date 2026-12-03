@@ -21,7 +21,8 @@ screenshots for review. `npm run live` checks the published site and every link 
 once a week.
 
 After a change to the gallery, `node tools/map.mjs` redraws the map "Where they were taken" from it (a dot at
-the centre of each region the prints name); the tests say when the page's map is out of date.
+the centre of each region the prints name); the tests say when the page's map is out of date. After a change to the
+top of the page, `npm run previews` makes its previews again (Chromium and ImageMagick).
 
 ## License
 
@@ -29,8 +30,9 @@ The code and the text: GNU GPL v3.0, see [LICENSE](LICENSE); so are the drawings
 (`site/images/grain-*.svg`), the photo of the card with the camera (`site/images/t1000e-s5ii.webp`, as in gpxcam-t1000e)
 and the screenshots of the desktop app (`site/images/app-state-*.webp`).
 The photos at the top and in the gallery (`site/images/misia-*`, `site/images/zaragoza-*`, `site/images/bardenas-*`,
-`site/images/basque-*`, `site/images/javier-*`, `site/images/sos-*`) © Tomasz Bojanowski, all rights reserved; they are
-not covered by the GPL.
+`site/images/basque-*`, `site/images/javier-*`, `site/images/sos-*`) and the previews of the site made from them
+(`site/preview/*`: for gpxcam-t1000e's README and for shared links) © Tomasz Bojanowski, all rights reserved; they are not
+covered by the GPL.
 The outlines on the map: Natural Earth, admin-0 countries 1:50m (public domain, https://www.naturalearthdata.com),
 simplified in `tools/map.mjs`.
 The font Caveat (`site/fonts/caveat.woff2`, cut to the characters the site uses): SIL Open Font License 1.1, see
