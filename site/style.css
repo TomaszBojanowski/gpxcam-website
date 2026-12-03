@@ -163,7 +163,6 @@ details[open] .turn-back { display: inline; }
 .map-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; align-items: center; }
 .map { width: 100%; height: auto; }
 .map .land { fill: color-mix(in srgb, var(--paper) 55%, var(--panel)); stroke: var(--muted); stroke-width: 1.4; }
-.map .spit { fill: none; stroke: var(--muted); stroke-width: 2.4; }
 @media (prefers-color-scheme: dark) {
   .map .land { fill: color-mix(in srgb, var(--paper) 16%, var(--panel)); }
 }
