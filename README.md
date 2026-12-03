@@ -25,7 +25,10 @@ the centre of each region the prints name); the tests say when the page's map is
 
 ## License
 
-The code and the text: GNU GPL v3.0, see [LICENSE](LICENSE).
-The photo of Misia (`site/images/misia-*`) © Tomasz Bojanowski, all rights reserved; it is not covered by the GPL.
+The code and the text: GNU GPL v3.0, see [LICENSE](LICENSE); so are the drawings of the paper's grain
+(`site/images/grain-*.svg`), the photo of the card with the camera (`site/images/t1000e-s5ii.webp`, as in gpxcam-t1000e)
+and the screenshots of the desktop app (`site/images/app-state-*.webp`).
+The photos at the top and in the gallery (`site/images/misia-*`, `site/images/zaragoza-*`, `site/images/bardenas-*`,
+`site/images/basque-*`) © Tomasz Bojanowski, all rights reserved; they are not covered by the GPL.
 The font Caveat (`site/fonts/caveat.woff2`, cut to the characters the site uses): SIL Open Font License 1.1, see
 [site/fonts/OFL.txt](site/fonts/OFL.txt).

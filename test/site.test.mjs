@@ -18,6 +18,8 @@ const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
 const PAGES = ["index.html", "card/index.html"];
 const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 const WIDTHS = [320, 360, 768, 1280];
+const FIRST_VIEW_BYTES = 450_000; // a computer's first view, before scrolling
+const PAGE_BYTES = 2_500_000; // the whole page on a phone with a dense screen (3x), every image loaded
 const SCHEMES = ["light", "dark"];
 
 const read = (path) => readFileSync(join(SITE, path), "utf8");
@@ -357,6 +359,33 @@ test("on a phone the gallery and How you carry it scroll sideways and the page d
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`);
     await context.close();
   }
+});
+
+test("every image of the site has its licence in the README", () => {
+  const section = readFileSync(new URL("../README.md", import.meta.url), "utf8").split("## License")[1];
+  const patterns = [...section.matchAll(/`(site\/images\/[^`]+)`/g)]
+    .map((m) => new RegExp(`^${m[1].replace(/[.]/g, "\\.").replace(/\*/g, "[^/]*")}$`));
+  for (const name of readdirSync(join(SITE, "images"))) {
+    assert.ok(patterns.some((pattern) => pattern.test(`site/images/${name}`)), name);
+  }
+});
+
+test("the first view and the whole page stay light", async () => {
+  const weigh = async (width, height, scale, scroll) => {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
+    let bytes = 0;
+    context.on("response", async (response) => { bytes += (await response.body().catch(() => Buffer.alloc(0))).length; });
+    const page = await context.newPage();
+    await page.goto(site.origin + "/", { waitUntil: "networkidle" });
+    if (scroll) await loadImages(page);
+    await page.waitForLoadState("networkidle");
+    await context.close();
+    return bytes;
+  };
+  const first = await weigh(1280, 800, 1, false);
+  assert.ok(first <= FIRST_VIEW_BYTES, `first view ${first} B`);
+  const whole = await weigh(390, 844, 3, true);
+  assert.ok(whole <= PAGE_BYTES, `whole page ${whole} B`);
 });
 
 test("/card/ sends the visitor on to the card page", async () => {
