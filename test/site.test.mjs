@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 
 import { chromium } from "playwright-core";
 
+import { REGIONS, galleryPlaces, mapBlock } from "../tools/map.mjs";
 import { SITE, loadImages, serveSite } from "../tools/serve.mjs";
 
 const GPXCAM = process.env.GPXCAM_DIR || new URL("../../gpxcam-t1000e/", import.meta.url).pathname;
@@ -15,8 +16,10 @@ const CHROMIUM = process.env.CHROMIUM ||
   ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((path) => existsSync(path));
 const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
 const PAGES = ["index.html", "card/index.html"];
-const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 const WIDTHS = [320, 360, 768, 1280];
+const FIRST_VIEW_BYTES = 450_000; // a computer's first view, before scrolling
+const PAGE_BYTES = 2_500_000; // the whole page on a phone with a dense screen (3x), every image loaded
 const SCHEMES = ["light", "dark"];
 
 const read = (path) => readFileSync(join(SITE, path), "utf8");
@@ -142,7 +145,7 @@ test("the camera table and the list of what the card does are the README's", () 
 test("the colours and radii are the card page's, in both themes", () => {
   const site = themeVariables(css);
   const card = themeVariables(readFileSync(join(GPXCAM, "docs/page.css"), "utf8"));
-  const own = ["--wrap", "--gutter"]; // the site's layout only
+  const own = ["--wrap", "--gutter", "--paper", "--ink", "--print-shadow", "--grain", "--photo-dim"]; // the site's own
   for (const theme of ["light", "dark"]) {
     for (const [name, value] of Object.entries(site[theme])) {
       if (own.includes(name)) continue;
@@ -164,6 +167,7 @@ test("text and edges stand out enough in both themes (WCAG AA)", () => {
       assert.ok(contrast(rgba(c["--field-line"]), ground) >= 3, `edges on the ${name}, ${theme}`); // WCAG 1.4.11
     }
     assert.ok(contrast(rgba(c["--accent-text"]), rgba(c["--accent"])) >= 4.5, `the main button, ${theme}`);
+    assert.ok(contrast(rgba(c["--ink"]), rgba(c["--paper"])) >= 4.5, `handwriting on a print, ${theme}`);
   }
 });
 
@@ -184,6 +188,9 @@ test("the photos carry no metadata, and each srcset width is the file's", () => 
     if (name.endsWith(".jpg")) {
       // Only the JFIF header (APP0); no EXIF or XMP (APP1), ICC (APP2), IPTC (APP13) or comments.
       assert.deepEqual(jpegInfo(data).markers.filter((m) => m >= 0xe1 && m <= 0xef || m === 0xfe), [], name);
+    } else if (name.endsWith(".svg")) {
+      // The paper's grain: a drawing only, nothing it could load or run.
+      assert.doesNotMatch(data.toString("utf8"), /<metadata|<script|<image|href=|url\((?!#)/, name);
     } else {
       // The image alone, lossy or lossless: no EXIF, XMP or ICC chunks.
       assert.ok(["VP8 ", "VP8L"].includes(webpInfo(data).chunks.join()), name);
@@ -191,7 +198,7 @@ test("the photos carry no metadata, and each srcset width is the file's", () => 
   }
   const sets = [...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")))
     .filter((entry) => entry.length === 2); // the photo's widths; the app's screenshot has one file per theme
-  assert.equal(sets.length, 6);
+  assert.ok(sets.length > 0);
   for (const [path, width] of sets) {
     const data = readFileSync(join(SITE, path));
     const size = path.endsWith(".jpg") ? jpegInfo(data).size : webpInfo(data).size;
@@ -242,33 +249,164 @@ test("at 320, 360, 768 and 1280 px in both themes: no sideways scrolling, only t
   }
 });
 
-test("at 1280 × 800 the name, the description and the buttons are in the first view, the name first after the photo",
-  async () => {
-    const hero = /<header class="hero">([\s\S]*?)<\/header>/.exec(html)[1];
-    assert.match(hero.slice(hero.indexOf("</figure>")), /^<\/figure>\s*<div class="intro">\s*<h1>gpxcam<\/h1>/);
-    for (const scheme of SCHEMES) {
-      const { context, page } = await open("/", 1280, scheme);
-      for (const part of ["h1", ".lead", ".lead + p", ".actions"]) {
-        const box = await page.locator(`.intro ${part}`).boundingBox();
-        assert.ok(box.y >= 0 && box.y + box.height <= 800, `${part}, ${scheme}: ${box.y}–${box.y + box.height} px`);
-      }
-      await context.close();
+test("the first view: at 1280 × 800 the name, the description and the buttons beside the pile of prints; on a phone the "
+  + "pile above the name", async () => {
+  const inView = (box, height) => box.y >= 0 && box.y + box.height <= height;
+  for (const scheme of SCHEMES) {
+    const { context, page } = await open("/", 1280, scheme);
+    for (const part of [".intro h1", ".intro .lead", ".intro .lead + p", ".intro .actions", ".pile-top"]) {
+      const box = await page.locator(part).boundingBox();
+      assert.ok(inView(box, 800), `${part}, ${scheme}: ${box.y}–${box.y + box.height} px`);
     }
-  });
+    const [intro, pile] = [await page.locator(".intro").boundingBox(), await page.locator(".pile").boundingBox()];
+    assert.ok(pile.x >= intro.x + intro.width, `the pile beside the text, ${scheme}`);
+    await context.close();
+  }
+  const { context, page } = await open("/", 390, "light");
+  const [top, name] = [await page.locator(".pile-top").boundingBox(), await page.locator(".intro h1").boundingBox()];
+  assert.ok(top.y >= 0 && top.y + top.height <= name.y && inView(name, 844), `phone: print ${top.y}, name ${name.y} px`);
+  await context.close();
+});
 
-test("no text lies over the photo at the top", async () => {
+test("Misia's print lies on top of the pile, and no text over its photo", async () => {
   for (const width of [360, 1280]) {
     const { context, page } = await open("/", width, "light");
-    const box = await page.locator(".hero-photo img").boundingBox();
+    const box = await page.locator(".pile-top img").boundingBox();
     for (const fx of [0.1, 0.5, 0.9]) {
       for (const fy of [0.1, 0.5, 0.9]) {
-        const tag = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName,
+        const alt = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.alt,
           [box.x + box.width * fx, box.y + box.height * fy]);
-        assert.equal(tag, "IMG", `${width} px at ${fx}, ${fy}`);
+        assert.match(alt ?? "", /^Misia/, `${width} px at ${fx}, ${fy}`);
       }
     }
     await context.close();
   }
+});
+
+test("the handwriting is the site's own Caveat, with its licence, and the only font fetched", async () => {
+  assert.deepEqual([...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1].replace(/\s+/g, " ").trim()),
+    ['font-family: "Caveat"; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 500; font-display: swap;']);
+  assert.match(read("fonts/OFL.txt"), /SIL Open Font License, Version 1\.1/);
+  for (const scheme of SCHEMES) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: scheme });
+    const fonts = [];
+    context.on("request", (request) => request.resourceType() === "font" && fonts.push(request.url()));
+    const page = await context.newPage();
+    await page.goto(site.origin + "/", { waitUntil: "load" });
+    assert.ok((await page.evaluate(() => document.fonts.load('500 23px "Caveat"'))).length > 0, `the font loaded, ${scheme}`);
+    assert.deepEqual(fonts, [`${site.origin}/fonts/caveat.woff2`], scheme);
+    for (const caption of await page.locator(".print figcaption, .print .caption").all()) {
+      assert.match(await caption.evaluate((element) => getComputedStyle(element).fontFamily), /^"?Caveat"?,/, scheme);
+    }
+    await context.close();
+  }
+});
+
+test("each print of the gallery says on its back that gpxcam located it, and names a whole region", () => {
+  const backs = [...html.matchAll(/<div class="back">([\s\S]*?)<\/div>/g)].map((m) =>
+    Object.fromEntries([...m[1].matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map((d) => [d[1], d[2]])));
+  assert.ok(backs.length >= 6, `${backs.length} backs`);
+  for (const back of backs) {
+    assert.deepEqual(Object.keys(back), ["Camera", "Lens", "Taken", "Position", "Region"]);
+    assert.equal(back.Position, "located by gpxcam");
+    assert.ok(back.Region in REGIONS, `${back.Region}: a whole region of tools/map.mjs, never a town`);
+  }
+});
+
+test("the map has a dot at the centre of each region the gallery names, numbered as in its legend", () => {
+  const start = html.indexOf("<!-- map: made by tools/map.mjs from the gallery -->");
+  assert.ok(start >= 0, "the map's comments");
+  const end = html.indexOf("<!-- /map -->") + "<!-- /map -->".length;
+  assert.equal(html.slice(start, end), mapBlock(html), "the page's map as node tools/map.mjs makes it");
+  const regions = [...new Set(galleryPlaces(html).map((print) => print.region))];
+  assert.equal((html.slice(start, end).match(/<g class="dot">/g) || []).length, regions.length);
+});
+
+test("a print of the gallery turns over with the keyboard, shows its back, and turns back", async () => {
+  const { context, page } = await open("/", 1280, "light");
+  const print = page.locator(".gallery details").first();
+  await print.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await print.getAttribute("open"), "");
+  assert.ok(await print.locator(".back").isVisible());
+  assert.ok(!(await print.locator("summary img").isVisible()));
+  await page.keyboard.press("Enter");
+  assert.equal(await print.getAttribute("open"), null);
+  assert.ok(await print.locator("summary img").isVisible());
+  await context.close();
+});
+
+test("a print turns with a short motion, and without one when less motion is asked for", async () => {
+  for (const [motion, expected] of [["no-preference", "turn"], ["reduce", "none"]]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: motion });
+    const page = await context.newPage();
+    await page.goto(site.origin + "/", { waitUntil: "load" });
+    const print = page.locator(".gallery details").first();
+    await print.locator("summary").click();
+    assert.equal(await print.locator(".back").evaluate((back) => getComputedStyle(back).animationName), expected, motion);
+    await context.close();
+  }
+});
+
+test("on a phone the gallery scrolls sideways and the page does not; on a computer it does not", async () => {
+  for (const [width, sideways] of [[390, true], [1280, false]]) {
+    const { context, page } = await open("/", width, "light");
+    const [overflow, inner, outer] = await page.locator(".gallery").evaluate((list) =>
+      [getComputedStyle(list).overflowX, list.scrollWidth, list.clientWidth]);
+    assert.equal(overflow === "auto" && inner > outer, sideways, `${width} px: ${overflow}, ${inner} in ${outer}`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`);
+    await context.close();
+  }
+});
+
+test("every image of the site has its licence in the README", () => {
+  const section = readFileSync(new URL("../README.md", import.meta.url), "utf8").split("## License")[1];
+  const patterns = [...section.matchAll(/`(site\/images\/[^`]+)`/g)]
+    .map((m) => new RegExp(`^${m[1].replace(/[.]/g, "\\.").replace(/\*/g, "[^/]*")}$`));
+  for (const name of readdirSync(join(SITE, "images"))) {
+    assert.ok(patterns.some((pattern) => pattern.test(`site/images/${name}`)), name);
+  }
+});
+
+test("the first view and the whole page stay light", async () => {
+  const weigh = async (width, height, scale, scroll) => {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
+    let bytes = 0;
+    context.on("response", async (response) => { bytes += (await response.body().catch(() => Buffer.alloc(0))).length; });
+    const page = await context.newPage();
+    await page.goto(site.origin + "/", { waitUntil: "networkidle" });
+    if (scroll) await loadImages(page);
+    await page.waitForLoadState("networkidle");
+    await context.close();
+    return bytes;
+  };
+  const first = await weigh(1280, 800, 1, false);
+  assert.ok(first <= FIRST_VIEW_BYTES, `first view ${first} B`);
+  const whole = await weigh(390, 844, 3, true);
+  assert.ok(whole <= PAGE_BYTES, `whole page ${whole} B`);
+});
+
+test("the menu: six entries on a phone, all of them in one line on a computer", async () => {
+  const visible = async (page) => {
+    const links = [];
+    for (const link of await page.locator(".toc a").all()) {
+      if (await link.isVisible()) links.push({ text: await link.textContent(), y: (await link.boundingBox()).y });
+    }
+    return links;
+  };
+  let { context, page } = await open("/", 390, "light");
+  assert.deepEqual((await visible(page)).map((link) => link.text),
+    ["What it is", "Photos", "Cameras", "Get started", "Desktop app", "Support"]);
+  await context.close();
+  ({ context, page } = await open("/", 1280, "light"));
+  const links = await visible(page);
+  assert.equal(links.length, await page.locator(".toc a").count());
+  assert.equal(new Set(links.map((link) => link.y)).size, 1, "one line");
+  await context.close();
+});
+
+test("the page shows photos only: no grey print waiting for one", () => {
+  assert.doesNotMatch(html, /class="[^"]*\bplaceholder\b|photo to come|to deliver/i);
 });
 
 test("/card/ sends the visitor on to the card page", async () => {

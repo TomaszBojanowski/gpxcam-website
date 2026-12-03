@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>gpxcam: GPS for a LUMIX camera from a SenseCAP T1000-E card</title>
 <meta name="description" content="Open-source firmware for the SenseCAP T1000-E card: it connects to a Panasonic LUMIX camera over Bluetooth by itself, sets its clock and gives it the position for every photo, without a phone.">
 <meta property="og:type" content="website">
@@ -22,14 +22,7 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="hero">
-<div class="wrap">
-<figure class="hero-photo">
-<picture>
-<source type="image/webp" srcset="images/misia-800.webp 800w, images/misia-1600.webp 1600w, images/misia-2400.webp 2400w" sizes="(min-width: 1180px) 1132px, calc(100vw - 32px)">
-<img src="images/misia-1600.jpg" srcset="images/misia-800.jpg 800w, images/misia-1600.jpg 1600w, images/misia-2400.jpg 2400w" sizes="(min-width: 1180px) 1132px, calc(100vw - 32px)" width="2400" height="1600" alt="Misia, a young German Shepherd, in a snowy forest">
-</picture>
-<figcaption>Misia in a snowy forest. Photo geotagged by gpxcam.</figcaption>
-</figure>
+<div class="wrap hero-grid">
 <div class="intro">
 <h1>gpxcam</h1>
 <p class="lead">GPS for a Panasonic LUMIX camera from a SenseCAP T1000-E card, without a phone.</p>
@@ -42,16 +35,39 @@
 </div>
 <p class="unofficial">Unofficial and independent: not affiliated with Panasonic or Seeed.</p>
 </div>
+<div class="pile">
+<figure class="print pile-under pile-1">
+<picture>
+<source type="image/webp" srcset="images/zaragoza-600.webp 600w, images/zaragoza-1200.webp 1200w" sizes="(min-width: 900px) 420px, 78vw">
+<img src="images/zaragoza-600.jpg" srcset="images/zaragoza-600.jpg 600w, images/zaragoza-1200.jpg 1200w" sizes="(min-width: 900px) 420px, 78vw" width="1200" height="800" alt="The Basilica of the Pillar above the Ebro in Zaragoza">
+</picture>
+</figure>
+<figure class="print pile-under pile-2">
+<picture>
+<source type="image/webp" srcset="images/basque-coast-600.webp 600w, images/basque-coast-1200.webp 1200w" sizes="(min-width: 900px) 420px, 78vw">
+<img src="images/basque-coast-600.jpg" srcset="images/basque-coast-600.jpg 600w, images/basque-coast-1200.jpg 1200w" sizes="(min-width: 900px) 420px, 78vw" width="1200" height="800" alt="Layered rock shelves along the Basque coast">
+</picture>
+</figure>
+<figure class="print pile-top">
+<picture>
+<source type="image/webp" srcset="images/misia-600.webp 600w, images/misia-1200.webp 1200w" sizes="(min-width: 900px) 420px, 78vw">
+<img src="images/misia-600.jpg" srcset="images/misia-600.jpg 600w, images/misia-1200.jpg 1200w" sizes="(min-width: 900px) 420px, 78vw" width="1200" height="800" alt="Misia, a young German Shepherd, in a snowy forest">
+</picture>
+<figcaption>Misia · Nov 2026 · Pomerania <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></figcaption>
+</figure>
+</div>
 </div>
 </header>
 
 <nav class="toc wrap" aria-label="Contents">
 <ul>
 <li><a href="#what">What it is</a></li>
+<li><a href="#photos">Photos</a></li>
+<li class="more"><a href="#map">Map</a></li>
 <li><a href="#cameras">Cameras</a></li>
 <li><a href="#start">Get started</a></li>
 <li><a href="#app">Desktop app</a></li>
-<li><a href="#privacy">Privacy</a></li>
+<li class="more"><a href="#privacy">Privacy</a></li>
 <li><a href="#support">Support</a></li>
 </ul>
 </nav>
@@ -71,11 +87,130 @@
 <li>Meshtastic can go back on the card at any time.</li>
 </ul>
 </div>
-<figure class="card-photo">
+<figure class="card-photo print tilt-right">
 <img src="images/t1000e-s5ii.webp" width="800" height="895" loading="lazy" alt="A SenseCAP T1000-E card lying next to a LUMIX S5II camera">
+<figcaption>the card and the camera</figcaption>
 </figure>
 </div>
 </section>
+
+<section id="photos" class="bare" aria-labelledby="photos-title">
+<h2 id="photos-title">Shot with gpxcam</h2>
+<p class="intro-text">Each photo got its position from gpxcam. Turn a print over for its details; the places are shown by region only.</p>
+<ul class="gallery">
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/zaragoza-600.webp 600w, images/zaragoza-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/zaragoza-600.jpg" srcset="images/zaragoza-600.jpg 600w, images/zaragoza-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="The Basilica of the Pillar above the Ebro in Zaragoza">
+</picture>
+<span class="caption">Zaragoza · Jun 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 50/F1.8</dd><dt>Taken</dt><dd>13 Jun 2026, 17:43</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Aragon, Spain</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/bardenas-600.webp 600w, images/bardenas-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/bardenas-600.jpg" srcset="images/bardenas-600.jpg 600w, images/bardenas-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="A lone clay tower in the Bardenas Reales desert">
+</picture>
+<span class="caption">Bardenas Reales · Jun 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 20-60/F3.5-5.6</dd><dt>Taken</dt><dd>14 Jun 2026, 10:04</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Navarre, Spain</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/basque-coast-600.webp 600w, images/basque-coast-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/basque-coast-600.jpg" srcset="images/basque-coast-600.jpg 600w, images/basque-coast-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="Layered rock shelves along the Basque coast">
+</picture>
+<span class="caption">Basque coast · Jun 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 20-60/F3.5-5.6</dd><dt>Taken</dt><dd>15 Jun 2026, 12:15</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Basque Country, Spain</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/basque-headland-600.webp 600w, images/basque-headland-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/basque-headland-600.jpg" srcset="images/basque-headland-600.jpg 600w, images/basque-headland-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="A headland of tilted rock layers above the sea">
+</picture>
+<span class="caption">Basque coast · Jun 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 20-60/F3.5-5.6</dd><dt>Taken</dt><dd>15 Jun 2026, 15:15</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Basque Country, Spain</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/sos-600.webp 600w, images/sos-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/sos-600.jpg" srcset="images/sos-600.jpg 600w, images/sos-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="The Romanesque apses of San Esteban in Sos del Rey Católico">
+</picture>
+<span class="caption">Sos del Rey · Jun 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 20-60/F3.5-5.6</dd><dt>Taken</dt><dd>16 Jun 2026, 13:24</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Aragon, Spain</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/misia-juniper-600.webp 600w, images/misia-juniper-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/misia-juniper-600.jpg" srcset="images/misia-juniper-600.jpg 600w, images/misia-juniper-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="Misia sniffing a snowy juniper on a forest path">
+</picture>
+<span class="caption">Misia · Nov 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 50/F1.8</dd><dt>Taken</dt><dd>28 Nov 2026, 11:09</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Pomerania, Poland</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/misia-600.webp 600w, images/misia-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/misia-600.jpg" srcset="images/misia-600.jpg 600w, images/misia-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="800" loading="lazy" alt="Misia, a young German Shepherd, in a snowy forest">
+</picture>
+<span class="caption">Misia · Nov 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 50/F1.8</dd><dt>Taken</dt><dd>28 Nov 2026, 11:13</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Pomerania, Poland</dd></dl></div>
+</details></li>
+<li><details class="print">
+<summary>
+<picture>
+<source type="image/webp" srcset="images/javier-600.webp 600w, images/javier-1200.webp 1200w" sizes="(min-width: 900px) 260px, 72vw">
+<img src="images/javier-600.jpg" srcset="images/javier-600.jpg 600w, images/javier-1200.jpg 1200w" sizes="(min-width: 900px) 260px, 72vw" width="1200" height="1800" loading="lazy" alt="Steps up to the gate of the basilica at Javier Castle">
+</picture>
+<span class="caption">Javier · Jun 2026 <span class="pin"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4z"/></svg>located by gpxcam</span></span><span class="turn"><span class="turn-over">turn over</span><span class="turn-back">turn back</span></span>
+</summary>
+<div class="back"><dl><dt>Camera</dt><dd>LUMIX S5II</dd><dt>Lens</dt><dd>LUMIX S 20-60/F3.5-5.6</dd><dt>Taken</dt><dd>16 Jun 2026, 12:10</dd><dt>Position</dt><dd>located by gpxcam</dd><dt>Region</dt><dd>Navarre, Spain</dd></dl></div>
+</details></li>
+</ul>
+</section>
+
+<section id="map" aria-labelledby="map-title">
+<h2 id="map-title">Where they were taken</h2>
+<p class="intro-text">Regions only, no exact places. The drawing is the site's own: no map service is loaded.</p>
+<!-- map: made by tools/map.mjs from the gallery -->
+<div class="map-grid">
+<svg class="map" viewBox="0 0 760 330" role="img" aria-labelledby="map-drawing">
+<title id="map-drawing">A drawing of Spain and Poland with a numbered dot in each region where the photos were taken</title>
+<text class="map-label" x="180" y="20">Spain</text>
+<path class="land" d="M197.5,45.9 L197.5,47.3 L199.6,49.3 L207.4,51.7 L207.1,54.7 L205.6,57.5 L206.9,58.5 L208.4,58.5 L210.3,56.4 L210.5,57.8 L213.4,59.2 L219.9,61.5 L224.3,61.9 L228.8,66.6 L236.3,65.6 L243.1,70.4 L249.4,69.4 L251.0,70.4 L260.6,70.4 L261.1,66.6 L262.4,64.9 L279.4,70.4 L281.5,73.4 L282.0,78.9 L288.8,76.8 L294.5,79.2 L296.1,81.6 L301.6,79.6 L313.3,82.3 L314.6,79.9 L319.6,78.2 L327.9,79.2 L330.5,84.0 L326.9,85.0 L326.3,88.4 L328.7,91.1 L328.9,95.9 L322.4,101.7 L304.4,111.9 L298.4,118.0 L271.0,125.8 L262.7,134.0 L265.0,134.6 L267.4,137.4 L263.0,140.4 L259.8,141.1 L253.6,151.0 L242.1,165.9 L235.6,178.2 L235.6,181.6 L239.0,193.8 L243.4,199.6 L248.1,202.0 L249.4,204.0 L242.9,209.8 L234.3,214.9 L230.6,219.0 L229.8,223.0 L227.2,224.7 L226.4,230.2 L223.0,237.7 L222.8,239.7 L225.4,242.4 L222.8,244.1 L209.5,244.8 L201.4,250.6 L197.2,256.0 L193.6,265.5 L189.1,271.3 L187.0,272.3 L183.9,270.0 L180.3,269.6 L176.3,270.3 L174.5,272.3 L171.4,273.7 L162.0,272.0 L154.7,273.7 L144.3,272.0 L130.2,273.4 L128.6,274.0 L122.4,280.5 L115.3,280.8 L109.3,283.6 L105.1,289.7 L104.4,293.4 L102.3,292.7 L101.7,295.5 L97.3,296.8 L92.6,294.8 L88.7,291.7 L86.6,291.4 L81.7,283.2 L80.6,277.4 L77.7,276.1 L77.0,273.0 L79.0,268.9 L81.9,266.9 L79.3,266.9 L77.2,269.6 L74.9,265.5 L64.7,257.4 L65.2,254.3 L62.4,257.0 L50.9,257.7 L48.5,243.8 L50.1,239.0 L56.6,229.5 L61.1,228.5 L62.6,223.4 L58.7,223.7 L52.7,214.2 L54.3,205.7 L60.3,198.9 L61.6,193.8 L60.5,192.1 L57.1,191.1 L53.5,184.3 L52.7,179.9 L49.8,177.5 L47.5,173.4 L58.4,172.7 L60.5,171.7 L62.1,168.6 L64.2,161.2 L60.8,156.1 L61.3,154.7 L66.5,150.3 L65.5,146.9 L66.3,139.7 L65.7,135.3 L63.4,127.5 L67.3,124.1 L69.7,120.7 L77.2,114.9 L82.2,109.8 L81.4,107.4 L79.6,106.1 L73.6,105.1 L73.0,98.3 L71.5,95.9 L60.8,95.5 L57.7,94.5 L56.4,95.2 L56.1,97.2 L51.1,99.6 L43.6,97.6 L37.6,97.9 L31.6,100.3 L29.7,97.2 L32.1,93.2 L30.0,89.4 L28.4,89.1 L20.1,92.1 L13.3,96.2 L12.5,95.5 L12.3,90.1 L17.5,84.7 L14.1,84.0 L14.4,82.6 L16.4,79.9 L14.4,77.9 L14.4,72.1 L8.6,73.8 L8.4,71.4 L11.2,66.6 L8.4,66.3 L3.1,60.5 L4.7,54.1 L12.8,48.6 L18.0,49.0 L26.1,46.2 L29.0,44.9 L27.9,41.5 L28.7,40.1 L35.5,36.4 L39.4,35.7 L43.3,34.0 L46.2,35.0 L48.5,34.7 L54.8,39.8 L60.0,41.1 L64.2,39.8 L85.6,39.8 L91.6,37.7 L96.3,40.1 L105.4,41.1 L126.3,45.6 L131.7,45.9 L142.7,42.8 L145.8,43.5 L150.3,42.2 L164.6,47.3 L169.0,44.5 L176.1,45.9 L183.1,48.6 L192.3,47.9 Z"/>
+<path class="land" d="M326.3,169.0 L328.7,170.0 L332.9,169.3 L334.2,170.0 L334.4,172.0 L328.7,182.6 L324.3,185.6 L317.2,182.6 L315.9,178.5 L314.6,177.5 L312.8,176.8 L309.4,179.5 L306.0,176.5 L306.0,175.1 L319.8,164.9 L327.6,163.2 L326.6,164.6 L327.4,166.6 Z"/>
+<path class="land" d="M282.0,198.6 L281.0,200.6 L276.0,199.2 L279.4,193.1 L284.9,191.8 L286.2,192.8 L286.4,194.5 Z"/>
+<path class="land" d="M356.1,167.3 L345.1,163.2 L344.3,162.5 L344.6,159.8 L350.1,159.1 L354.5,160.8 L356.9,164.6 Z"/>
+<path class="land" d="M285.6,207.1 L281.0,207.1 L280.7,205.7 L281.7,203.7 L283.3,205.7 L285.6,206.0 Z"/>
+<g class="dot"><circle cx="225.9" cy="110.8" r="12"/><text x="225.9" y="115.8">1</text></g>
+<g class="dot"><circle cx="201.1" cy="73.4" r="12"/><text x="201.1" y="78.4">2</text></g>
+<g class="dot"><circle cx="177.7" cy="58.1" r="12"/><text x="177.7" y="63.1">3</text></g>
+<text class="map-label" x="580" y="20">Poland</text>
+<path class="land" d="M690.7,166.8 L692.5,172.0 L692.0,175.2 L696.9,182.4 L700.1,190.0 L702.8,192.8 L703.1,194.0 L699.9,196.0 L701.6,198.8 L702.6,202.8 L702.6,206.4 L699.6,211.2 L693.2,212.4 L676.7,231.6 L668.5,243.2 L667.1,246.0 L669.0,255.6 L668.5,260.8 L672.0,264.4 L671.0,266.8 L651.5,259.2 L650.3,255.6 L648.3,254.0 L642.2,251.2 L628.3,250.8 L626.4,254.0 L623.2,255.2 L617.0,252.0 L610.6,252.0 L605.7,254.8 L603.2,260.4 L599.7,258.8 L595.8,259.6 L596.5,256.8 L596.0,252.8 L592.6,251.2 L587.9,243.6 L583.2,247.2 L580.7,251.6 L576.3,251.6 L575.6,247.6 L572.8,247.2 L572.4,243.2 L566.9,237.2 L566.2,232.4 L561.0,230.4 L560.0,231.2 L553.1,226.0 L551.9,227.6 L548.2,228.4 L543.2,222.8 L542.3,221.2 L545.2,220.0 L546.0,218.4 L545.0,215.2 L538.1,217.6 L531.4,212.4 L524.8,210.4 L527.5,218.0 L518.8,223.6 L511.2,212.8 L508.2,210.8 L511.9,207.6 L513.4,204.8 L510.0,201.2 L503.3,203.2 L501.8,200.8 L496.4,198.0 L487.0,195.2 L485.3,192.4 L484.8,189.2 L478.1,187.2 L477.9,192.0 L473.7,193.2 L477.4,183.6 L478.9,177.6 L476.2,169.2 L471.5,166.8 L471.5,161.2 L468.5,154.4 L470.2,151.6 L472.2,144.4 L471.0,143.2 L470.5,137.6 L469.0,136.4 L467.3,133.2 L469.0,126.4 L466.3,121.6 L456.9,112.4 L457.2,110.4 L462.8,103.2 L463.8,99.6 L463.8,96.4 L460.1,78.4 L468.0,82.0 L467.3,79.2 L467.5,74.8 L458.9,72.8 L458.6,70.8 L458.9,69.6 L463.1,70.8 L485.5,62.0 L507.7,56.0 L516.9,45.6 L525.0,43.6 L534.1,38.4 L554.6,34.0 L560.3,34.0 L571.1,40.4 L572.1,42.4 L563.2,38.0 L568.9,50.4 L576.5,53.6 L587.2,52.0 L591.8,49.2 L655.2,53.2 L669.0,53.6 L671.3,51.6 L673.0,52.0 L686.8,62.0 L687.5,69.2 L690.5,83.6 L695.2,96.8 L697.7,106.4 L698.4,114.8 L697.9,119.6 L685.8,126.8 L680.1,136.0 L690.5,143.6 L691.7,146.0 L690.7,152.4 L691.2,155.2 L689.0,159.2 L689.0,162.8 Z"/>
+<g class="dot"><circle cx="549.9" cy="61.6" r="12"/><text x="549.9" y="66.6">4</text></g>
+</svg>
+<ol class="legend">
+<li>Aragon, Spain – Zaragoza, Sos del Rey</li>
+<li>Navarre, Spain – Bardenas Reales, Javier</li>
+<li>Basque Country, Spain – Basque coast (2)</li>
+<li>Pomerania, Poland – Misia (2)</li>
+</ol>
+</div>
+<!-- /map -->
+</section>
+
 
 <section id="cameras" aria-labelledby="cameras-title">
 <h2 id="cameras-title">Does my camera work?</h2>
@@ -159,7 +294,7 @@
 <li><a href="https://github.com/TomaszBojanowski/gpxcam-website/blob/main/LICENSE">License: GPL-3.0</a></li>
 </ul>
 <p>This website is part of gpxcam and is licensed under GPL-3.0. It uses no cookies, no tracking and no scripts.</p>
-<p>The photo of Misia © Tomasz Bojanowski, all rights reserved; it is not covered by the GPL.</p>
+<p>The photos at the top and in the gallery © Tomasz Bojanowski, all rights reserved; they are not covered by the GPL.</p>
 <p>LUMIX and Panasonic are trademarks of Panasonic and SenseCAP is a trademark of Seeed. Meshtastic® is a registered trademark of Meshtastic LLC. gpxcam is an independent project and is not affiliated with any of them.</p>
 </div>
 </footer>

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The colours and radii of the card page (docs/page.css in gpxcam-t1000e), under the same names; the tests compare
-   them. Light and dark follow the system. No web fonts, no scripts. */
+   them. Light and dark follow the system. One font of the site's own for handwriting (fonts/, SIL OFL), no scripts. */
+@font-face { font-family: "Caveat"; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 :root {
   --bg: #f3f4f6;
   --panel: #ffffff;
@@ -17,6 +18,12 @@
   --radius-s: 8px;
   --wrap: 1180px;
   --gutter: 24px;
+  /* Prints: photo paper, ink for the handwriting, a shadow, and the grain of the page's paper. */
+  --paper: #fdfcf8;
+  --ink: #22304a;
+  --print-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 12px 28px rgba(40, 30, 10, 0.2);
+  --grain: url(images/grain-light.svg);
+  --photo-dim: none;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -30,6 +37,11 @@
     --link: #ff5a64;
     --field-line: #5f6b75;
     --shadow: none;
+    --paper: #e6e2d8; /* dimmed, so that a print does not glare on the dark page */
+    --ink: #1d2940;
+    --print-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 16px 34px rgba(0, 0, 0, 0.55);
+    --grain: url(images/grain-dark.svg);
+    --photo-dim: brightness(0.92);
   }
 }
 @media (max-width: 600px) {
@@ -40,7 +52,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--bg) var(--grain);
   color: var(--text);
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
@@ -56,17 +68,31 @@ p { margin: 0 0 12px; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 1; padding: 8px 12px; background: var(--panel); border-radius: var(--radius-s); }
 
-/* The top: the photo, its caption under it (no text over the photo), then the name, the buttons and the badge. */
-.hero { padding: var(--gutter) 0 0; }
-.hero-photo { margin: 0; }
-/* Cut to at most two thirds of the screen, a computer's to under half: the name and the buttons show at
-   1280 × 800 too. Misia's ears and head stay in the frame. */
-.hero-photo img { width: 100%; max-height: 66vh; object-fit: cover; object-position: 50% 25%; border-radius: var(--radius); }
-@media (min-width: 768px) {
-  .hero-photo img { max-height: 46vh; object-position: 50% 22%; }
+/* The top: the name, the buttons and the badge beside a pile of three prints, Misia's on top; a phone shows the pile
+   first. The tilted corners are clipped, never scrolled to. */
+.hero { padding: calc(var(--gutter) + 16px) 0 0; overflow-x: clip; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center; }
+.intro { padding: 0 0 8px; }
+.pile { position: relative; height: 470px; }
+.pile .print { position: absolute; width: 74%; }
+.pile-under { padding-bottom: 42px; }
+.pile-1 { right: 0; top: 6px; transform: rotate(7deg); }
+.pile-2 { left: 0; top: 40px; transform: rotate(-6deg); }
+.pile-top { left: 13%; top: 74px; transform: rotate(-1.2deg); }
+/* The pin after a caption: where the position came from. */
+.pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 999px;
+  font: 600 11px/1.6 system-ui, sans-serif;
+  vertical-align: 3px;
+  white-space: nowrap;
 }
-.hero-photo figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
-.intro { max-width: 880px; padding: 20px 0 8px; }
+.pin svg { width: 10px; height: 12px; fill: var(--accent); }
 .unofficial {
   display: inline-block;
   margin: 16px 0 0;
@@ -76,7 +102,7 @@ p { margin: 0 0 12px; }
   color: var(--muted);
   font-size: 13px;
 }
-h1 { font-size: 44px; margin: 0 0 8px; letter-spacing: -0.01em; }
+h1 { font-size: 52px; margin: 0 0 8px; letter-spacing: -0.01em; }
 .lead { font-size: 21px; font-weight: 600; }
 .tested { color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
@@ -96,6 +122,10 @@ h1 { font-size: 44px; margin: 0 0 8px; letter-spacing: -0.01em; }
 .toc ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 24px auto 0; padding: 12px 0; list-style: none;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .toc a { text-decoration: none; font-weight: 600; }
+/* A phone's menu: the six main entries; the sections themselves stay. */
+@media (max-width: 600px) {
+  .toc .more { display: none; }
+}
 
 main section {
   margin: 24px 0;
@@ -105,11 +135,53 @@ main section {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
+main section.bare { padding: 8px 0; background: none; border: 0; box-shadow: none; }
+.intro-text { max-width: 760px; color: var(--muted); }
+
+/* The gallery: prints in a grid on a computer, a row to swipe on a phone. A print turns over (details and summary, no
+   script) to its back: camera, lens, time, where the position came from, the region. */
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 28px; margin: 16px 0 0; padding: 8px 4px; list-style: none; }
+.gallery li:nth-child(4n+1) .print { transform: rotate(-2.4deg); }
+.gallery li:nth-child(4n+2) .print { transform: rotate(1.6deg); }
+.gallery li:nth-child(4n+3) .print { transform: rotate(-0.8deg); }
+.gallery li:nth-child(4n) .print { transform: rotate(2.2deg); }
+details.print summary { display: block; cursor: pointer; list-style: none; }
+details.print summary::-webkit-details-marker { display: none; }
+details.print summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.print .caption { display: block; min-height: 34px; padding: 8px 4px 2px; color: var(--ink); font: 500 23px/1.15 "Caveat", cursive; }
+.turn { display: block; text-align: right; color: var(--ink); font: 600 11px/1.6 system-ui, sans-serif; }
+.turn-back, details[open] .turn-over, details[open] summary picture, details[open] .caption { display: none; }
+details[open] .turn-back { display: inline; }
+.back { aspect-ratio: 3 / 2; padding: 12px 14px; color: var(--ink); animation: turn 0.4s ease-out;
+  background: repeating-linear-gradient(0deg, transparent 0 27px, color-mix(in srgb, var(--ink) 12%, transparent) 27px 28px); }
+.back dl { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; margin: 0; font: 500 20px/1.4 "Caveat", cursive; }
+.back dt { font: 600 10px/2.8 system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.back dd { margin: 0; }
+@keyframes turn { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .back { animation: none; } }
+/* The map: the site's own drawing, a dot at the centre of each region. */
+.map-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; align-items: center; }
+.map { width: 100%; height: auto; }
+.map .land { fill: color-mix(in srgb, var(--paper) 55%, var(--panel)); stroke: var(--muted); stroke-width: 1.4; }
+@media (prefers-color-scheme: dark) {
+  .map .land { fill: color-mix(in srgb, var(--paper) 16%, var(--panel)); }
+}
+.map .dot circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.map .dot text { fill: var(--accent-text); font: 700 13px system-ui, sans-serif; text-anchor: middle; }
+.map .map-label { fill: var(--muted); font: 600 14px system-ui, sans-serif; letter-spacing: 0.08em; text-anchor: middle;
+  text-transform: uppercase; }
+.legend { margin: 0; padding-left: 24px; }
+.legend li { margin: 6px 0; }
 .points { padding-left: 20px; margin: 0; }
 .points li { margin: 6px 0; }
-.what-grid { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: start; }
-.card-photo { margin: 0; }
-.card-photo img { border-radius: var(--radius-s); }
+.what-grid { display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: start; }
+
+/* A print: photo paper with a wider bottom edge for a handwritten caption, a shadow and a slight tilt. */
+.print { margin: 0; padding: 10px 10px 8px; background: var(--paper); border-radius: 2px; box-shadow: var(--print-shadow); }
+.print img { filter: var(--photo-dim); }
+.print figcaption { min-height: 34px; padding: 8px 4px 2px; color: var(--ink); font: 500 23px/1.15 "Caveat", cursive; }
+.tilt-left { transform: rotate(-2.2deg); }
+.tilt-right { transform: rotate(1.8deg); }
 .app-shot { margin: 16px 0; max-width: 760px; }
 .app-shot img { border: 1px solid var(--line); border-radius: var(--radius-s); }
 
@@ -143,9 +215,17 @@ footer { margin-top: 32px; padding: 24px 0 40px; border-top: 1px solid var(--lin
 footer ul { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0; margin: 0 0 12px; list-style: none; }
 
 /* Narrow screens: one column; the table's rows as blocks, each cell with its column's name. */
+@media (max-width: 900px) {
+  .gallery { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 4px 18px; }
+  .gallery li { flex: 0 0 72%; scroll-snap-align: center; }
+  .hero-grid { grid-template-columns: 1fr; gap: 8px; }
+  .map-grid { grid-template-columns: 1fr; }
+  .pile { order: -1; height: 360px; max-width: 560px; margin-bottom: 8px; }
+  .pile .print { width: 78%; }
+}
 @media (max-width: 800px) {
   .what-grid { grid-template-columns: 1fr; }
-  .card-photo { max-width: 320px; }
+  .card-photo { max-width: 320px; justify-self: center; }
   .steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {

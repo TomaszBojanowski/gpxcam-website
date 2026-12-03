@@ -10,7 +10,7 @@ export const SITE = fileURLToPath(new URL("../site/", import.meta.url));
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp",
-  ".jpg": "image/jpeg",
+  ".jpg": "image/jpeg", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 };
 
 async function file(urlPath) {
@@ -21,11 +21,15 @@ async function file(urlPath) {
   return info?.isFile() ? path : null;
 }
 
-// Brings every image into view once, so that the lazy ones load too, and waits until all have loaded.
+// Brings every image into view once, so that the lazy ones load too, waits until all have loaded, and puts the page
+// and its rows to swipe back at their start.
 export async function loadImages(page) {
   for (const image of await page.locator("img").all()) await image.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0));
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    for (const row of document.querySelectorAll(".gallery")) row.scrollLeft = 0;
+    window.scrollTo(0, 0);
+  });
 }
 
 export function serveSite() {
