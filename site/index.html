@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>gpxcam: GPS for a LUMIX camera from a SenseCAP T1000-E card</title>
+<meta name="description" content="Open-source firmware for the SenseCAP T1000-E card: it connects to a Panasonic LUMIX camera over Bluetooth by itself, sets its clock and gives it the position for every photo, without a phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gpxcam.bojanowski.me/">
+<meta property="og:title" content="gpxcam: GPS for a LUMIX camera from a SenseCAP T1000-E card">
+<meta property="og:description" content="The card connects to the camera over Bluetooth by itself, sets its clock and gives it the position for every photo, without a phone.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1113" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://gpxcam.bojanowski.me/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+<div class="wrap">
+<figure class="hero-photo">
+<picture>
+<source type="image/webp" srcset="images/misia-800.webp 800w, images/misia-1600.webp 1600w, images/misia-2400.webp 2400w" sizes="(min-width: 1180px) 1132px, calc(100vw - 32px)">
+<img src="images/misia-1600.jpg" srcset="images/misia-800.jpg 800w, images/misia-1600.jpg 1600w, images/misia-2400.jpg 2400w" sizes="(min-width: 1180px) 1132px, calc(100vw - 32px)" width="2400" height="1600" alt="Misia, a young German Shepherd, in a snowy forest">
+</picture>
+<figcaption>Misia in a snowy forest. Photo geotagged by gpxcam.</figcaption>
+</figure>
+<div class="intro">
+<h1>gpxcam</h1>
+<p class="lead">GPS for a Panasonic LUMIX camera from a SenseCAP T1000-E card, without a phone.</p>
+<p>The card connects to the camera over Bluetooth by itself, sets its clock and gives it the position for every photo.</p>
+<p class="tested">Tested with a LUMIX S5II; other cameras <a href="#cameras">below</a>.</p>
+<div class="actions">
+<a class="button primary" href="#start">Get started</a>
+<a class="button" href="https://tomaszbojanowski.github.io/gpxcam-t1000e/">Open the card page</a>
+<a class="button" href="https://github.com/TomaszBojanowski/gpxcam-t1000e">Source on GitHub</a>
+</div>
+<p class="unofficial">Unofficial and independent: not affiliated with Panasonic or Seeed.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc wrap" aria-label="Contents">
+<ul>
+<li><a href="#what">What it is</a></li>
+<li><a href="#cameras">Cameras</a></li>
+<li><a href="#start">Get started</a></li>
+<li><a href="#app">Desktop app</a></li>
+<li><a href="#privacy">Privacy</a></li>
+<li><a href="#support">Support</a></li>
+</ul>
+</nav>
+
+<main id="main" class="wrap">
+<section id="what" aria-labelledby="what-title">
+<h2 id="what-title">What it is</h2>
+<div class="what-grid">
+<div>
+<p>A Seeed SenseCAP T1000-E is a GPS card sold for Meshtastic; with gpxcam it gives your camera its position instead.</p>
+<ul class="points">
+<li>When the camera is switched on, the card finds it, connects and sends the position from its GPS: every 25 s, sooner after 20 m (Normal), or every 5 s, sooner after 5 m (Frequent). The camera writes it into the EXIF data of every photo.</li>
+<li>Each time it connects, the card sets the camera's clock and time zone from the GPS; this can be switched off.</li>
+<li>A double click of the card's button can take a photo (off by default, experimental).</li>
+<li>While the camera is off, the card saves power: after 20 minutes its GPS sleeps and it looks for the camera less often.</li>
+<li>The card page and the desktop app pair the card, show its state and change its settings over USB. Neither sends anything over the internet.</li>
+<li>Meshtastic can go back on the card at any time.</li>
+</ul>
+</div>
+<figure class="card-photo">
+<img src="images/t1000e-s5ii.webp" width="800" height="895" loading="lazy" alt="A SenseCAP T1000-E card lying next to a LUMIX S5II camera">
+</figure>
+</div>
+</section>
+
+<section id="cameras" aria-labelledby="cameras-title">
+<h2 id="cameras-title">Does my camera work?</h2>
+<p>The LUMIX S5II is tested; a LUMIX S5 worked for one user; no other camera is confirmed.</p>
+<div class="table">
+<table>
+<thead>
+<tr><th scope="col">Camera</th><th scope="col">How it pairs</th><th scope="col">Status</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">LUMIX S5II</th><td data-label="How it pairs"><em>Pair</em> on the card page or in the app</td><td data-label="Status">tested</td></tr>
+<tr><th scope="row">Other current bodies: S5IIX, S9, GH7, G9II, S1II, S1RII, S1IIE, L10</th><td data-label="How it pairs"><em>Pair</em> on the card page or in the app</td><td data-label="Status">same protocol as the S5II, expected to work, not tested yet</td></tr>
+<tr><th scope="row">LUMIX S5II in its older protocol</th><td data-label="How it pairs"><em>Pair as an older camera</em> in the app (below <em>Pair</em>, and when <em>Pair</em> does not work), with the Wi-Fi step</td><td data-label="Status">tested by the author: pairing, locations with Normal and Frequent</td></tr>
+<tr><th scope="row">LUMIX S5</th><td data-label="How it pairs"><em>Pair</em> in the desktop app, with a one-time step over the camera's Wi-Fi; gpxcam 1.7.0 or newer</td><td data-label="Status">paired and gave photos their location with gpxcam 1.7.0-beta.1, tested by one user</td></tr>
+<tr><th scope="row">Other cameras of the LUMIX Sync generation: S1, S1R, S1H, GH5, GH5 II, GH5S, GH6, G9, G97, G100, BS1H, BGH1</th><td data-label="How it pairs"><em>Pair</em> in the desktop app, with a one-time step over the camera's Wi-Fi</td><td data-label="Status">not confirmed</td></tr>
+</tbody>
+</table>
+</div>
+<p>The shutter on the card's button is tested with the S5II only, in both kinds of pairing.</p>
+<aside class="callout" aria-label="Older cameras">
+<p><strong>Own an older LUMIX?</strong> Cameras of the LUMIX Sync generation are experimental. If you can spend an hour testing, say so in <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues/2">issue #2</a>.</p>
+</aside>
+</section>
+
+<section id="start" aria-labelledby="start-title">
+<h2 id="start-title">Get started</h2>
+<p>You need a computer with a USB port once; after that the card works on its own.</p>
+<ol class="steps">
+<li>
+<h3>Install gpxcam</h3>
+<p>Copy the firmware file onto the card's USB drive; no tools needed. It replaces Meshtastic, which can go back on the card later.</p>
+<p><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e#install-the-release-windows-macos-linux">How to install</a></p>
+</li>
+<li>
+<h3>Pair it with the camera</h3>
+<p>Click <strong>Pair</strong> on the card page in Chrome or Edge, or in the desktop app. If the camera lists "T1000-E" from an earlier pairing, delete every such entry first.</p>
+<p><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e#pairing-once">Pairing step by step</a></p>
+</li>
+<li>
+<h3>Keep it with the camera</h3>
+<p>Keep the card switched on near the camera. After you switch it on, the first GPS fix takes about 1–3 minutes outdoors; then the card connects whenever the camera is on.</p>
+<p><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e#normal-use">Normal use</a></p>
+</li>
+</ol>
+</section>
+
+<section id="app" aria-labelledby="app-title">
+<h2 id="app-title">The desktop app</h2>
+<p>gpxcam card is the card page as an app for Linux, macOS and Windows, for computers without Chrome or Edge; it also pairs older cameras.</p>
+<figure class="app-shot">
+<a href="images/app-state-light.webp">
+<picture>
+<source srcset="images/app-state-dark.webp" media="(prefers-color-scheme: dark)">
+<img src="images/app-state-light.webp" width="760" height="380" loading="lazy" alt="The app connected to a card: tiles for the camera (Connected, sends the position), the GPS (Fix, 11 satellites), the battery (Charged, 100 %) and the time zone (Europe/Warsaw, clock on)">
+</picture>
+</a>
+</figure>
+<p>The installers are not signed: Windows and macOS ask once before the first start. <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/tree/main/app#install">Install the app</a> says what to click.</p>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-title">
+<h2 id="privacy-title">Privacy</h2>
+<p>The card page and the app talk only to the card and, for an older camera, to the camera's own Wi-Fi; neither sends anything over the internet.</p>
+<p>This website has no cookies, no analytics and no scripts. It is hosted on GitHub Pages, so GitHub sees the visit.</p>
+</section>
+
+<section id="support" aria-labelledby="support-title">
+<h2 id="support-title">Questions and support</h2>
+<p>Questions and problems go to <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues">GitHub Issues</a>; if you own an older LUMIX, <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues/2">issue #2</a> is the place.</p>
+<p><a class="button" href="https://buymeacoffee.com/sojer2005">Buy me a coffee</a></p>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<ul>
+<li><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e">Source code on GitHub</a></li>
+<li><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/releases/latest">Releases</a></li>
+<li><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/blob/main/docs/GUIDE.md">User guide</a></li>
+<li><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues">Report a problem</a></li>
+<li><a href="https://github.com/TomaszBojanowski/gpxcam-website/blob/main/LICENSE">License: GPL-3.0</a></li>
+</ul>
+<p>This website is part of gpxcam and is licensed under GPL-3.0. It uses no cookies, no tracking and no scripts.</p>
+<p>The photo of Misia © Tomasz Bojanowski, all rights reserved; it is not covered by the GPL.</p>
+<p>LUMIX and Panasonic are trademarks of Panasonic and SenseCAP is a trademark of Seeed. Meshtastic® is a registered trademark of Meshtastic LLC. gpxcam is an independent project and is not affiliated with any of them.</p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# gpxcam-website
+
+The website of [gpxcam](https://github.com/TomaszBojanowski/gpxcam-t1000e), firmware for the SenseCAP T1000-E
+that gives a Panasonic LUMIX camera the position from the card's GPS: https://gpxcam.bojanowski.me
+
+Plain HTML and CSS in `site/`: no scripts, no web fonts, nothing loaded from other sites. Light and dark follow
+the system. `/card/` sends visitors on to the card page, which stays at
+https://tomaszbojanowski.github.io/gpxcam-t1000e/.
+
+## Tests
+
+```
+npm install
+npm test
+```
+
+The tests open the site in Chromium (the system's; `CHROMIUM=/path` to choose one) and need a checkout of
+gpxcam-t1000e next to this one (or `GPXCAM_DIR=/path`): the camera table and the list of what the card does must be
+those of its README.md, and the colours those of its card page. `npm run screenshots -- <folder>` saves whole-page
+screenshots for review.
+
+## License
+
+The code and the text: GNU GPL v3.0, see [LICENSE](LICENSE).
+The photo of Misia (`site/images/misia-*`) © Tomasz Bojanowski, all rights reserved; it is not covered by the GPL.

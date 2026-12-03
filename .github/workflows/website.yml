@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Tests the website on every push and pull request, and publishes site/ on GitHub Pages
+# (https://gpxcam.bojanowski.me) from main. The custom domain is set in the repository settings.
+# Actions are pinned to commits.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The tests compare the site with gpxcam-t1000e: its README.md (cameras, what the card does) and its card page's
+  # colours, so its main branch is checked out next to the site.
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TomaszBojanowski/gpxcam-t1000e
+          path: gpxcam-t1000e
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm test
+        env:
+          GPXCAM_DIR: ${{ github.workspace }}/gpxcam-t1000e
+
+  # The website as the artifact "github-pages" of the run.
+  build:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  # The deployment in a job of its own: deploy-pages looks the artifact up by name, and right after the upload in
+  # the same job the run's list of artifacts can still be empty.
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

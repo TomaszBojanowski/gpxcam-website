@@ -1,0 +1,285 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Tests of the website: node --test test/ (playwright-core with the system's Chromium; CHROMIUM=/path to choose one).
+// GPXCAM_DIR is the gpxcam-t1000e checkout whose README.md and docs/page.css the site must agree with.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+
+import { chromium } from "playwright-core";
+
+import { SITE, loadImages, serveSite } from "../tools/serve.mjs";
+
+const GPXCAM = process.env.GPXCAM_DIR || new URL("../../gpxcam-t1000e/", import.meta.url).pathname;
+const CHROMIUM = process.env.CHROMIUM ||
+  ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((path) => existsSync(path));
+const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
+const PAGES = ["index.html", "card/index.html"];
+const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+const WIDTHS = [320, 360, 768, 1280];
+const SCHEMES = ["light", "dark"];
+
+const read = (path) => readFileSync(join(SITE, path), "utf8");
+const html = read("index.html");
+const css = read("style.css");
+
+// ---- Text of HTML and Markdown, compared as words ----
+
+const decode = (text) => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const htmlText = (part) => decode(part.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+const markdownText = (part) => part.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "")
+  .replace(/\s+/g, " ").trim();
+
+function readmeSection(heading) {
+  const readme = readFileSync(join(GPXCAM, "README.md"), "utf8");
+  const start = readme.indexOf(`\n## ${heading}\n`);
+  assert.ok(start >= 0, `README.md has "## ${heading}"`);
+  return readme.slice(start, readme.indexOf("\n## ", start + 1));
+}
+
+// ---- Colours ----
+
+// The custom properties of the light :root and of the dark one, as { light: {name: value}, dark: {...} }.
+function themeVariables(style) {
+  const plain = style.replace(/\/\*[\s\S]*?\*\//g, "");
+  const block = (text) => Object.fromEntries([...text.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const light = block(/:root\s*\{([^}]*)\}/.exec(plain)[1]);
+  const dark = /prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(plain);
+  return { light, dark: { ...light, ...block(dark[1]) } };
+}
+
+function rgba(value) {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
+  const parts = /^rgba\(([^)]+)\)$/.exec(value)[1].split(",").map(Number);
+  return parts;
+}
+const over = (top, base) => top.slice(0, 3).map((c, i) => c * top[3] + base[i] * (1 - top[3])).concat(1);
+function contrast(a, b) {
+  const luminance = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+// ---- Image files ----
+
+function jpegInfo(data) {
+  const markers = [];
+  let size = null;
+  for (let at = 2; at < data.length && data[at] === 0xff;) {
+    const marker = data[at + 1];
+    if (marker === 0xda) break; // the image data
+    const length = data.readUInt16BE(at + 2);
+    markers.push(marker);
+    if (marker >= 0xc0 && marker <= 0xc3) size = [data.readUInt16BE(at + 7), data.readUInt16BE(at + 5)];
+    at += 2 + length;
+  }
+  return { markers, size };
+}
+
+function webpInfo(data) {
+  const chunks = [];
+  for (let at = 12; at < data.length;) {
+    const length = data.readUInt32LE(at + 4);
+    chunks.push(data.toString("latin1", at, at + 4));
+    at += 8 + length + (length & 1);
+  }
+  // A lossy file without VP8X: its frame header after the RIFF header, the chunk header and the start code.
+  return { chunks, size: [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff] };
+}
+
+// ---- The files, read as text ----
+
+test("the pages have no scripts, no inline styles, and a policy that allows only the site's own files", () => {
+  for (const page of PAGES) {
+    const text = read(page);
+    assert.doesNotMatch(text, /<script|\son[a-z]+=|\sstyle=|javascript:|<style/i, page);
+    assert.equal(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(text)?.[1], POLICY, page);
+  }
+});
+
+test("headings go in order, and every image has its alt text and size", () => {
+  const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  assert.equal(levels.filter((level) => level === 1).length, 1);
+  levels.reduce((previous, level) => {
+    assert.ok(level <= previous + 1, `h${level} after h${previous}`);
+    return level;
+  });
+  for (const image of html.matchAll(/<img\b[^>]*>/g)) {
+    assert.match(image[0], /\salt="[^"]+"/, image[0]);
+    assert.match(image[0], /\swidth="\d+" height="\d+"/, image[0]);
+  }
+});
+
+test("links inside the site lead somewhere: every #anchor has its id, every file exists", () => {
+  // The app's screenshot, too small on a phone, opens whole.
+  assert.match(html, /<a href="images\/app-state-light\.webp">\s*<picture>\s*<source srcset="images\/app-state-dark\.webp"/);
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(anchor), `#${anchor}`);
+  for (const page of PAGES) {
+    const folder = page.includes("/") ? page.slice(0, page.lastIndexOf("/") + 1) : "";
+    const text = read(page);
+    const local = [...text.matchAll(/(?:href|src)="(?!https?:|#|mailto:)([^"]+)"/g)].map((m) => m[1])
+      .concat([...text.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")[0])));
+    for (const path of local) assert.ok(existsSync(join(SITE, folder, path)), `${page}: ${path}`);
+  }
+});
+
+test("the camera table and the list of what the card does are the README's", () => {
+  const rows = readmeSection("Cameras").split("\n").filter((line) => line.startsWith("|") && !/^\|[-| ]+\|$/.test(line))
+    .map((line) => line.slice(1, -1).split("|").map(markdownText));
+  const siteRows = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
+    .map((row) => [...row[1].matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((cell) => htmlText(cell[2])));
+  assert.deepEqual(siteRows, rows);
+
+  const bullets = readmeSection("What it does").split("\n- ").slice(1).map((item) => markdownText(item.split("\n\n")[0]));
+  const points = /<ul class="points">([\s\S]*?)<\/ul>/.exec(html)[1];
+  assert.deepEqual([...points.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => htmlText(m[1])), bullets);
+});
+
+test("the colours and radii are the card page's, in both themes", () => {
+  const site = themeVariables(css);
+  const card = themeVariables(readFileSync(join(GPXCAM, "docs/page.css"), "utf8"));
+  const own = ["--wrap", "--gutter"]; // the site's layout only
+  for (const theme of ["light", "dark"]) {
+    for (const [name, value] of Object.entries(site[theme])) {
+      if (own.includes(name)) continue;
+      assert.equal(value, card[theme][name], `${name}, ${theme}`);
+    }
+  }
+});
+
+test("text and edges stand out enough in both themes (WCAG AA)", () => {
+  for (const [theme, c] of Object.entries(themeVariables(css))) {
+    const [bg, panel] = [rgba(c["--bg"]), rgba(c["--panel"])];
+    const callout = over(rgba(c["--accent-tint"]), panel);
+    for (const [ground, name] of [[bg, "page"], [panel, "card"], [callout, "callout"]]) {
+      for (const text of ["--text", "--muted", "--link"]) {
+        assert.ok(contrast(rgba(c[text]), ground) >= 4.5, `${text} on the ${name}, ${theme}`);
+      }
+    }
+    for (const [ground, name] of [[bg, "page"], [panel, "card"]]) { // the buttons and the badge; none in the callout
+      assert.ok(contrast(rgba(c["--field-line"]), ground) >= 3, `edges on the ${name}, ${theme}`); // WCAG 1.4.11
+    }
+    assert.ok(contrast(rgba(c["--accent-text"]), rgba(c["--accent"])) >= 4.5, `the main button, ${theme}`);
+  }
+});
+
+test("no serial numbers, addresses or positions on the site", () => {
+  for (const page of PAGES) {
+    const text = read(page);
+    assert.doesNotMatch(text, /\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/i, `${page}: a Bluetooth address`);
+    assert.doesNotMatch(text, /\b\d{4,5}\.\d{2,}\s*,?\s*[NSEW]\b/, `${page}: an NMEA position`);
+    assert.doesNotMatch(text, /\b-?\d{1,3}\.\d{5,}\b/, `${page}: a position in degrees`);
+    assert.doesNotMatch(text, /\b[0-9a-f]{10,}\b/i, `${page}: a long hex number`);
+  }
+});
+
+test("the photos carry no metadata, and each srcset width is the file's", () => {
+  const images = readdirSync(join(SITE, "images"));
+  for (const name of images) {
+    const data = readFileSync(join(SITE, "images", name));
+    if (name.endsWith(".jpg")) {
+      // Only the JFIF header (APP0); no EXIF or XMP (APP1), ICC (APP2), IPTC (APP13) or comments.
+      assert.deepEqual(jpegInfo(data).markers.filter((m) => m >= 0xe1 && m <= 0xef || m === 0xfe), [], name);
+    } else {
+      // The image alone, lossy or lossless: no EXIF, XMP or ICC chunks.
+      assert.ok(["VP8 ", "VP8L"].includes(webpInfo(data).chunks.join()), name);
+    }
+  }
+  const sets = [...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")))
+    .filter((entry) => entry.length === 2); // the photo's widths; the app's screenshot has one file per theme
+  assert.equal(sets.length, 6);
+  for (const [path, width] of sets) {
+    const data = readFileSync(join(SITE, path));
+    const size = path.endsWith(".jpg") ? jpegInfo(data).size : webpInfo(data).size;
+    assert.equal(`${size[0]}w`, width, path);
+  }
+});
+
+// ---- The pages in Chromium ----
+
+let browser;
+let site;
+before(async () => {
+  site = await serveSite();
+  browser = await chromium.launch({ executablePath: CHROMIUM });
+});
+after(async () => {
+  await browser?.close();
+  site?.server.close();
+});
+
+// Opens a page with every request outside the site recorded and refused.
+async function open(path, width, scheme) {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme });
+  const seen = { outside: [], failed: [], errors: [] };
+  await context.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url.startsWith(site.origin)) return route.continue();
+    seen.outside.push(url);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.on("console", (message) => message.type() === "error" && seen.errors.push(message.text()));
+  page.on("response", (response) => response.status() >= 400 && seen.failed.push(`${response.status()} ${response.url()}`));
+  await page.goto(site.origin + path, { waitUntil: "load" });
+  return { context, page, seen };
+}
+
+test("at 320, 360, 768 and 1280 px in both themes: no sideways scrolling, only the site's own files, no errors", async () => {
+  for (const width of WIDTHS) {
+    for (const scheme of SCHEMES) {
+      const { context, page, seen } = await open("/", width, scheme);
+      await loadImages(page);
+      const [scroll, view] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+      assert.ok(scroll <= view, `${width} px, ${scheme}: ${scroll} px wide`);
+      assert.deepEqual(seen, { outside: [], failed: [], errors: [] }, `${width} px, ${scheme}`);
+      await context.close();
+    }
+  }
+});
+
+test("at 1280 × 800 the name, the description and the buttons are in the first view, the name first after the photo",
+  async () => {
+    const hero = /<header class="hero">([\s\S]*?)<\/header>/.exec(html)[1];
+    assert.match(hero.slice(hero.indexOf("</figure>")), /^<\/figure>\s*<div class="intro">\s*<h1>gpxcam<\/h1>/);
+    for (const scheme of SCHEMES) {
+      const { context, page } = await open("/", 1280, scheme);
+      for (const part of ["h1", ".lead", ".lead + p", ".actions"]) {
+        const box = await page.locator(`.intro ${part}`).boundingBox();
+        assert.ok(box.y >= 0 && box.y + box.height <= 800, `${part}, ${scheme}: ${box.y}–${box.y + box.height} px`);
+      }
+      await context.close();
+    }
+  });
+
+test("no text lies over the photo at the top", async () => {
+  for (const width of [360, 1280]) {
+    const { context, page } = await open("/", width, "light");
+    const box = await page.locator(".hero-photo img").boundingBox();
+    for (const fx of [0.1, 0.5, 0.9]) {
+      for (const fy of [0.1, 0.5, 0.9]) {
+        const tag = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName,
+          [box.x + box.width * fx, box.y + box.height * fy]);
+        assert.equal(tag, "IMG", `${width} px at ${fx}, ${fy}`);
+      }
+    }
+    await context.close();
+  }
+});
+
+test("/card/ sends the visitor on to the card page", async () => {
+  const card = read("card/index.html");
+  assert.match(card, new RegExp(`<meta http-equiv="refresh" content="0; url=${TOOL}">`));
+  assert.match(card, new RegExp(`<a href="${TOOL}">`));
+  const { context, seen } = await open("/card/", 360, "light");
+  for (let waited = 0; seen.outside.length === 0 && waited < 5000; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  // Refused here, Chromium may ask once more from its error page: the same address.
+  assert.deepEqual([...new Set(seen.outside)], [TOOL]);
+  await context.close();
+});
