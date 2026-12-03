@@ -17,7 +17,8 @@ npm test
 The tests open the site in Chromium (the system's; `CHROMIUM=/path` to choose one) and need a checkout of
 gpxcam-t1000e next to this one (or `GPXCAM_DIR=/path`): the camera table and the list of what the card does must be
 those of its README.md, and the colours those of its card page. `npm run screenshots -- <folder>` saves whole-page
-screenshots for review.
+screenshots for review. `npm run live` checks the published site and every link to another site; GitHub runs it
+once a week.
 
 ## License
 
