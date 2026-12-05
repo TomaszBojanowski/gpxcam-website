@@ -214,6 +214,11 @@ test("the photos carry no metadata, and each srcset width is the file's", () => 
   }
 });
 
+test("every file in images/ is used by a page or the stylesheet", () => {
+  const used = PAGES.map(read).join("\n") + css;
+  for (const name of siteImages().filter((path) => path.startsWith("images/"))) assert.ok(used.includes(name), name);
+});
+
 // ---- The pages in Chromium ----
 
 let browser;
@@ -356,15 +361,30 @@ test("a print turns with a short motion, and without one when less motion is ask
   }
 });
 
-test("on a phone the gallery scrolls sideways and the page does not; on a computer it does not", async () => {
+test("on a phone the gallery and How you carry it scroll sideways, not the page; on a computer neither", async () => {
   for (const [width, sideways] of [[390, true], [1280, false]]) {
     const { context, page } = await open("/", width, "light");
-    const [overflow, inner, outer] = await page.locator(".gallery").evaluate((list) =>
-      [getComputedStyle(list).overflowX, list.scrollWidth, list.clientWidth]);
-    assert.equal(overflow === "auto" && inner > outer, sideways, `${width} px: ${overflow}, ${inner} in ${outer}`);
+    for (const row of [".gallery", ".carry"]) {
+      const [overflow, inner, outer] = await page.locator(row).evaluate((list) =>
+        [getComputedStyle(list).overflowX, list.scrollWidth, list.clientWidth]);
+      assert.equal(overflow === "auto" && inner > outer, sideways,
+        `${row}, ${width} px: ${overflow}, ${inner} in ${outer}`);
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} px`);
     await context.close();
   }
+});
+
+test("How you carry it: three prints, each with its photo, and the menu on a computer leads there", async () => {
+  const { context, page } = await open("/", 1280, "light");
+  await loadImages(page);
+  const prints = await page.locator("#carry figure").evaluateAll((figures) => figures.map((figure) => {
+    const image = figure.querySelector("img");
+    return [figure.querySelector("figcaption").textContent, image.complete && image.naturalWidth > 0];
+  }));
+  assert.deepEqual(prints, [["on a bag", true], ["on its clip", true], ["the GPS icon on the camera", true]]);
+  assert.ok(await page.getByRole("link", { name: "How you carry it" }).isVisible());
+  await context.close();
 });
 
 test("every image of the site has its licence in the README", () => {
