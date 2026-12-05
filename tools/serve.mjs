@@ -27,7 +27,7 @@ export async function loadImages(page) {
   for (const image of await page.locator("img").all()) await image.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0));
   await page.evaluate(() => {
-    for (const row of document.querySelectorAll(".gallery")) row.scrollLeft = 0;
+    for (const row of document.querySelectorAll(".gallery, .carry")) row.scrollLeft = 0;
     window.scrollTo(0, 0);
   });
 }
