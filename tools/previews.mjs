@@ -41,13 +41,14 @@ async function pile(browser, origin) {
   return png;
 }
 
-// The picture of a shared link: the light page's top alone, centred in 1200 × 630, on the page's own paper.
+// The picture of a shared link: the light page's top alone, centred in 1200 × 630, on the page's own paper, without
+// the buttons and the menu, which cannot be clicked in a picture.
 async function share(browser, origin) {
   const page = await browser.newPage({ viewport: { width: SHARE.width, height: SHARE.height }, colorScheme: "light" });
   await page.goto(origin + "/", { waitUntil: "load" });
   await page.evaluate(() => document.fonts.load('500 23px "Caveat"'));
   await page.evaluate((height) => {
-    document.querySelector(".toc").style.visibility = "hidden";
+    for (const part of [".toc", ".actions"]) document.querySelector(part).style.display = "none";
     const hero = document.querySelector(".hero");
     const content = hero.getBoundingClientRect().height - parseFloat(getComputedStyle(hero).paddingTop);
     hero.style.paddingTop = `${Math.max(0, (height - content) / 2)}px`;
