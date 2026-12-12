@@ -140,7 +140,8 @@ test("links inside the site lead somewhere: every #anchor has its id, every file
 test("the camera table and the list of what the card does are the README's", () => {
   const rows = readmeSection("Cameras").split("\n").filter((line) => line.startsWith("|") && !/^\|[-| ]+\|$/.test(line))
     .map((line) => line.slice(1, -1).split("|").map(markdownText));
-  const siteRows = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
+  const cameras = /<section id="cameras"[\s\S]*?<\/section>/.exec(html)[0]; // not the comparison with a phone app
+  const siteRows = [...cameras.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
     .map((row) => [...row[1].matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((cell) => htmlText(cell[2])));
   assert.deepEqual(siteRows, rows);
 
@@ -424,7 +425,7 @@ test("the menu: six entries on a phone, all of them in one line on a computer", 
   };
   let { context, page } = await open("/", 390, "light");
   assert.deepEqual((await visible(page)).map((link) => link.text),
-    ["What it is", "Photos", "Cameras", "Get started", "Desktop app", "Support"]);
+    ["What it is", "Cameras", "Photos", "Get started", "Desktop app", "Support"]);
   await context.close();
   ({ context, page } = await open("/", 1280, "light"));
   const links = await visible(page);
