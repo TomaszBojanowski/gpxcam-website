@@ -94,10 +94,10 @@
 <ul class="points">
 <li>When the camera is switched on, the card finds it, connects and sends the position from its GPS: every 25 s, sooner after 20 m (Normal), or every 5 s, sooner after 5 m (Frequent). The camera writes it into the EXIF data of every photo.</li>
 <li>Each time it connects, the card sets the camera's clock from the GPS, in the time zone you choose (Europe/Warsaw until you do); this can be switched off.</li>
-<li>A double click of the card's button can take a photo (off by default, experimental).</li>
+<li>A double click on the card's button can take a photo (off by default, experimental).</li>
 <li>While the camera is off, the card saves power: after 20 minutes its GPS sleeps and it looks for the camera less often.</li>
 <li>The card page and the gpxcam card app pair the card, show its state and change its settings over USB. Neither sends anything over the internet.</li>
-<li>Meshtastic can go back on the card at any time.</li>
+<li>You can put Meshtastic back on the card at any time.</li>
 </ul>
 <h3 class="compare-title">gpxcam or a phone app?</h3>
 <div class="table">
@@ -134,15 +134,15 @@
 <tbody>
 <tr><th scope="row">LUMIX S5II</th><td data-label="How it pairs"><em>Pair</em> on the card page or in the app</td><td data-label="Status">tested</td></tr>
 <tr><th scope="row">Other current bodies: S5IIX, S9, GH7, G9II, S1II, S1RII, S1IIE, L10</th><td data-label="How it pairs"><em>Pair</em> on the card page or in the app</td><td data-label="Status">same protocol as the S5II, expected to work, not tested yet</td></tr>
-<tr><th scope="row">LUMIX S5II in its older protocol</th><td data-label="How it pairs"><em>Pair as an older camera</em> in the app (below <em>Pair</em>, and when <em>Pair</em> does not work), with the Wi-Fi step</td><td data-label="Status">tested by the author: pairing, locations with Normal and Frequent</td></tr>
+<tr><th scope="row">LUMIX S5II in its older protocol</th><td data-label="How it pairs"><em>Pair as an older camera</em> in the app (under <em>Pair</em>; use it when <em>Pair</em> does not work), with the Wi-Fi step</td><td data-label="Status">tested by the author: pairing, and location updates on Normal and Frequent</td></tr>
 <tr><th scope="row">LUMIX S5</th><td data-label="How it pairs"><em>Pair</em> in the gpxcam card app, with a one-time step over the camera's Wi-Fi; gpxcam 1.7.0 or newer</td><td data-label="Status">paired and gave photos their location with gpxcam 1.7.0-beta.1, tested by one user</td></tr>
 <tr><th scope="row">Other cameras of the LUMIX Sync generation: S1, S1R, S1H, GH5, GH5 II, GH5S, GH6, G9, G97, G100, BS1H, BGH1</th><td data-label="How it pairs"><em>Pair</em> in the gpxcam card app, with a one-time step over the camera's Wi-Fi</td><td data-label="Status">not confirmed</td></tr>
 </tbody>
 </table>
 </div>
-<p>The shutter on the card's button is tested with the S5II only, in both kinds of pairing.</p>
+<p>The shutter on the card's button is tested with the S5II only, with both kinds of pairing.</p>
 <aside class="callout" aria-label="Older cameras">
-<p><strong>Own an older LUMIX?</strong> Cameras of the LUMIX Sync generation are experimental. If you can spend an hour testing, say so in <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues/2">issue #2</a>.</p>
+<p><strong>Own an older LUMIX?</strong> Cameras of the LUMIX Sync generation are experimental. If you can spare an hour to test it, say so in <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues/2">issue #2</a>.</p>
 </aside>
 </section>
 
@@ -296,24 +296,24 @@
 <p>You need:</p>
 <ul class="need">
 <li>a Seeed SenseCAP Card Tracker T1000-E (sold for Meshtastic);</li>
-<li>a LUMIX camera: the S5II is tested, the S5 works for one user; the others are under <a href="#cameras">Does my camera work?</a>;</li>
+<li>a LUMIX camera: the S5II is tested and an S5 worked for one user; for the others, see <a href="#cameras">Does my camera work?</a>;</li>
 <li>for pairing and settings, a computer with Chrome or Edge, or the gpxcam card app.</li>
 </ul>
 <p>After that the card works on its own.</p>
 <ol class="steps">
 <li>
 <h3>Install gpxcam</h3>
-<p>Copy the firmware file onto the card's USB drive; no tools needed. It replaces Meshtastic, which can go back on the card later.</p>
+<p>Copy the firmware file onto the card's USB drive; no tools needed. It replaces Meshtastic, which you can put back later.</p>
 <p><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e#install-the-release-windows-macos-linux">How to install</a></p>
 </li>
 <li>
 <h3>Choose the time zone</h3>
-<p>On <a href="https://tomaszbojanowski.github.io/gpxcam-t1000e/">the card page</a>, under <strong>The camera's clock</strong>, choose your time zone and click <strong>Save</strong>. Pairing sets the camera's clock in it; until you choose, the card uses Europe/Warsaw.</p>
+<p>On <a href="https://tomaszbojanowski.github.io/gpxcam-t1000e/">the card page</a>, under <strong>The camera's clock</strong>, choose your time zone and click <strong>Save</strong>. Pairing sets the camera's clock to that zone; until you choose one, the card uses Europe/Warsaw.</p>
 <p><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e#set-the-time-zone">Set the time zone</a></p>
 </li>
 <li>
 <h3>Pair it with the camera</h3>
-<p>Take the card outdoors or to a window: pairing needs the GPS time. Click <strong>Pair</strong> on <a href="https://tomaszbojanowski.github.io/gpxcam-t1000e/">the card page</a> in Chrome or Edge, or in the gpxcam card app. If the camera lists "T1000-E" from an earlier pairing, delete every such entry first.</p>
+<p>Take the card outdoors or near a window: pairing needs the GPS time. Click <strong>Pair</strong> on <a href="https://tomaszbojanowski.github.io/gpxcam-t1000e/">the card page</a> in Chrome or Edge, or in the gpxcam card app. If the camera lists "T1000-E" from an earlier pairing, delete every such entry first.</p>
 <p><a href="https://github.com/TomaszBojanowski/gpxcam-t1000e#pairing-once">Pairing step by step</a></p>
 </li>
 <li>
@@ -335,7 +335,7 @@
 </picture>
 </a>
 </figure>
-<p>The installers are not signed: Windows and macOS ask once before the first start. <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/tree/main/app#install">Install the app</a> says what to click.</p>
+<p>The installers are not signed: Windows and macOS ask you to confirm the first time you open it. <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/tree/main/app#install">Install the app</a> says what to click.</p>
 </section>
 
 <section id="privacy" aria-labelledby="privacy-title">
