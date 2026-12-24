@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The colours and radii of the card page (docs/page.css in gpxcam-t1000e), under the same names; the tests compare
-   them. Light and dark follow the system. One font of the site's own for handwriting (fonts/, SIL OFL), no scripts. */
+   them. Light and dark follow the system. One font of the site's own for handwriting (fonts/, SIL OFL). */
 @font-face { font-family: "Caveat"; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 :root {
   --bg: #f3f4f6;
