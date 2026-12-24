@@ -2,6 +2,7 @@
 // Tests of the website: node --test test/ (playwright-core with the system's Chromium; CHROMIUM=/path to choose one).
 // GPXCAM_DIR is the gpxcam-t1000e checkout whose README.md and docs/page.css the site must agree with.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -16,7 +17,8 @@ const CHROMIUM = process.env.CHROMIUM ||
   ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((path) => existsSync(path));
 const TOOL = "https://tomaszbojanowski.github.io/gpxcam-t1000e/";
 const PAGES = ["index.html", "card/index.html"];
-const POLICY = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
+const COUNTER = "https://licznik.bojanowski.me";
+const policy = (scripts) => `default-src 'none'; ${scripts}style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'`;
 const WIDTHS = [320, 360, 768, 1280];
 const FIRST_VIEW_BYTES = 450_000; // a computer's first view, before scrolling
 const PAGE_BYTES = 2_500_000; // the whole page on a phone with a dense screen (3x), every image loaded
@@ -102,12 +104,21 @@ const siteImages = () => ["images", "preview"].flatMap((dir) => readdirSync(join
 
 // ---- The files, read as text ----
 
-test("the pages have no scripts, no inline styles, and a policy that allows only the site's own files", () => {
+test("the only scripts are the visit counter's, on the main page; no inline styles; the policy allows nothing else", () => {
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 2);
+  assert.ok(scripts[0][1].includes(` src="${COUNTER}/licz.js"`));
+  const hash = createHash("sha256").update(scripts[1][2]).digest("base64");
+  const policies = {
+    "index.html": policy(`script-src ${COUNTER} 'sha256-${hash}'; connect-src ${COUNTER}; `),
+    "card/index.html": policy(""),
+  };
   for (const page of PAGES) {
     const text = read(page);
-    assert.doesNotMatch(text, /<script|\son[a-z]+=|\sstyle=|javascript:|<style/i, page);
-    assert.equal(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(text)?.[1], POLICY, page);
+    assert.doesNotMatch(text, /\son[a-z]+=|\sstyle=|javascript:|<style/i, page);
+    assert.equal(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(text)?.[1], policies[page], page);
   }
+  assert.doesNotMatch(read("card/index.html"), /<script/i);
 });
 
 test("headings go in order, and every image has its alt text and size", () => {
@@ -125,7 +136,7 @@ test("headings go in order, and every image has its alt text and size", () => {
 
 test("links inside the site lead somewhere: every #anchor has its id, every file exists", () => {
   // The app's screenshot, too small on a phone, opens whole.
-  assert.match(html, /<a href="images\/app-state-light\.webp">\s*<picture>\s*<source srcset="images\/app-state-dark\.webp"/);
+  assert.match(html, /<a href="images\/app-state-light\.webp"[^>]*>\s*<picture>\s*<source srcset="images\/app-state-dark\.webp"/);
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(anchor), `#${anchor}`);
   for (const page of PAGES) {
@@ -181,7 +192,7 @@ test("text and edges stand out enough in both themes (WCAG AA)", () => {
 
 test("no serial numbers, addresses or positions on the site", () => {
   for (const page of PAGES) {
-    const text = read(page);
+    const text = read(page).replace(/ data-website-id="[^"]*"/, ""); // the counter's id of this site
     assert.doesNotMatch(text, /\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/i, `${page}: a Bluetooth address`);
     assert.doesNotMatch(text, /\b\d{4,5}\.\d{2,}\s*,?\s*[NSEW]\b/, `${page}: an NMEA position`);
     assert.doesNotMatch(text, /\b-?\d{1,3}\.\d{5,}\b/, `${page}: a position in degrees`);
@@ -250,14 +261,16 @@ async function open(path, width, scheme) {
   return { context, page, seen };
 }
 
-test("at 320, 360, 768 and 1280 px in both themes: no sideways scrolling, only the site's own files, no errors", async () => {
+test("at 320, 360, 768 and 1280 px in both themes: no sideways scrolling, only the site's own files and the "
+  + "counter, no other errors", async () => {
   for (const width of WIDTHS) {
     for (const scheme of SCHEMES) {
       const { context, page, seen } = await open("/", width, scheme);
       await loadImages(page);
       const [scroll, view] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
       assert.ok(scroll <= view, `${width} px, ${scheme}: ${scroll} px wide`);
-      assert.deepEqual(seen, { outside: [], failed: [], errors: [] }, `${width} px, ${scheme}`);
+      assert.deepEqual(seen, { outside: [`${COUNTER}/licz.js`], failed: [],
+        errors: ["Failed to load resource: net::ERR_FAILED"] }, `${width} px, ${scheme}`); // the counter, refused by open()
       await context.close();
     }
   }
@@ -334,6 +347,35 @@ test("the map has a dot at the centre of each region the gallery names, numbered
   assert.equal(html.slice(start, end), mapBlock(html), "the page's map as node tools/map.mjs makes it");
   const regions = [...new Set(galleryPlaces(html).map((print) => print.region))];
   assert.equal((html.slice(start, end).match(/<g class="dot">/g) || []).length, regions.length);
+});
+
+test("links and the app's screenshot open and the prints turn with the counter and without it, and the counter gets "
+  + "their names", async () => {
+  const prints = ["zaragoza", "bardenas", "wybrzeze", "cypel", "sos", "misia-jalowiec", "misia", "javier"];
+  for (const reachable of [true, false]) {
+    const { context, page, seen } = await open("/", 1280, "light");
+    const counted = [];
+    await page.exposeFunction("counted", (name) => counted.push(name));
+    if (reachable) {
+      await page.route(`${COUNTER}/licz.js`, (route) => route.fulfill({
+        contentType: "text/javascript", body: "window.umami = { track: (name) => counted(name) };" }));
+    }
+    await page.reload({ waitUntil: "load" });
+    for (const print of await page.locator(".gallery details").all()) {
+      await print.locator("summary").click();
+      assert.equal(await print.getAttribute("open"), "");
+    }
+    for (const [link, target] of [[".app-shot a", `${site.origin}/images/app-state-light.webp`], ["footer li:nth-child(2) a", TOOL]]) {
+      await page.goto(site.origin + "/", { waitUntil: "load" });
+      const request = page.waitForRequest(target);
+      await page.locator(link).click();
+      await request;
+    }
+    assert.ok(seen.outside.includes(TOOL));
+    assert.deepEqual(counted, reachable
+      ? [...prints.map((name) => `obrazek-${name}`), "obrazek-aplikacja", "ustawienia-karty"] : []);
+    await context.close();
+  }
 });
 
 test("a print of the gallery turns over with the keyboard, shows its back, and turns back", async () => {

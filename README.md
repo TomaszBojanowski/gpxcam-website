@@ -3,7 +3,8 @@
 The website of [gpxcam](https://github.com/TomaszBojanowski/gpxcam-t1000e), firmware for the SenseCAP T1000-E
 that gives a Panasonic LUMIX camera the position from the card's GPS: https://gpxcam.bojanowski.me
 
-Plain HTML and CSS in `site/`: no scripts, nothing loaded from other sites, one handwriting font of its own.
+Plain HTML and CSS in `site/`, with one handwriting font of its own. The only scripts are a cookie-free visit counter
+on my own server (licznik.bojanowski.me); nothing else is loaded from other sites.
 Light and dark follow the system. `/card/` sends visitors on to the card page, which stays at
 https://tomaszbojanowski.github.io/gpxcam-t1000e/.
 
