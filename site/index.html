@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://licznik.bojanowski.me 'sha256-NK7XC49ltc3PX4I5kP9Uz1Eu/63eZ0K0FYn2qgZrFLg='; connect-src https://licznik.bojanowski.me; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://licznik.bojanowski.me 'sha256-hqkv7pLx+gEsTiC+kv5ImMX5l9rcxCtVXUKl5Yzbb4s='; connect-src https://licznik.bojanowski.me; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>gpxcam: GPS for a LUMIX camera from a SenseCAP T1000-E card</title>
 <meta name="description" content="Open-source firmware for the SenseCAP T1000-E card: it connects to a Panasonic LUMIX camera over Bluetooth by itself, sets its clock and gives it the position for every photo, without a phone.">
 <meta property="og:type" content="website">
@@ -87,7 +87,7 @@
 </nav>
 
 <main id="main" class="wrap">
-<section id="what" aria-labelledby="what-title">
+<section id="what" aria-labelledby="what-title" data-sekcja="sekcja-co-to-jest">
 <h2 id="what-title">What it is</h2>
 <div class="what-grid">
 <div>
@@ -124,7 +124,7 @@
 </div>
 </section>
 
-<section id="cameras" aria-labelledby="cameras-title">
+<section id="cameras" aria-labelledby="cameras-title" data-sekcja="sekcja-zgodnosc">
 <h2 id="cameras-title">Does my camera work?</h2>
 <p>The LUMIX S5II is tested; a LUMIX S5 worked for one user; no other camera is confirmed.</p>
 <div class="table">
@@ -147,7 +147,7 @@
 </aside>
 </section>
 
-<section id="photos" class="bare" aria-labelledby="photos-title">
+<section id="photos" class="bare" aria-labelledby="photos-title" data-sekcja="sekcja-zdjecia">
 <h2 id="photos-title">Shot with gpxcam</h2>
 <p class="intro-text">Each photo got its position from gpxcam. Turn a print over for its details; the places are shown by region only.</p>
 <ul class="gallery">
@@ -234,7 +234,7 @@
 </ul>
 </section>
 
-<section id="map" aria-labelledby="map-title">
+<section id="map" aria-labelledby="map-title" data-sekcja="sekcja-mapa-zdjec">
 <h2 id="map-title">Where they were taken</h2>
 <p class="intro-text">Regions only, no exact places. The drawing is the site's own: no map service is loaded.</p>
 <!-- map: made by tools/map.mjs from the gallery -->
@@ -264,7 +264,7 @@
 <!-- /map -->
 </section>
 
-<section id="carry" class="bare" aria-labelledby="carry-title">
+<section id="carry" class="bare" aria-labelledby="carry-title" data-sekcja="sekcja-noszenie">
 <h2 id="carry-title">How you carry it</h2>
 <p class="intro-text">On its clip, in a pocket or on a bag: the card only has to be near the camera. The camera shows its GPS icon while the card is connected.</p>
 <ul class="carry">
@@ -292,7 +292,7 @@
 </ul>
 </section>
 
-<section id="start" aria-labelledby="start-title">
+<section id="start" aria-labelledby="start-title" data-sekcja="sekcja-instalacja">
 <h2 id="start-title">Get started</h2>
 <p>You need:</p>
 <ul class="need">
@@ -325,7 +325,7 @@
 </ol>
 </section>
 
-<section id="app" aria-labelledby="app-title">
+<section id="app" aria-labelledby="app-title" data-sekcja="sekcja-aplikacja">
 <h2 id="app-title">The desktop app</h2>
 <p>The gpxcam card app does what the card page does, on Linux, macOS and Windows, without Chrome, Edge or Firefox. Older cameras (S5, S1, GH5, G9, G100…) pair only in the app.</p>
 <figure class="app-shot">
@@ -339,13 +339,13 @@
 <p>The installers are not signed: Windows and macOS ask you to confirm the first time you open it. <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/tree/main/app#install" data-licz="aplikacja">Install the app</a> says what to click.</p>
 </section>
 
-<section id="privacy" aria-labelledby="privacy-title">
+<section id="privacy" aria-labelledby="privacy-title" data-sekcja="sekcja-prywatnosc">
 <h2 id="privacy-title">Privacy</h2>
 <p>The card page and the app talk only to the card and, for an older camera, to the camera's own Wi-Fi; neither sends anything over the internet.</p>
-<p>This website has no cookies. It counts visits and clicks with Umami on my own server, and it is hosted on GitHub Pages, so GitHub sees the visit too.</p>
+<p>This website has no cookies. It counts visits, clicks and the sections people reach with Umami on my own server, and it is hosted on GitHub Pages, so GitHub sees the visit too.</p>
 </section>
 
-<section id="support" aria-labelledby="support-title">
+<section id="support" aria-labelledby="support-title" data-sekcja="sekcja-pytania">
 <h2 id="support-title">Questions and support</h2>
 <p>Questions and problems go to <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues" data-licz="github">GitHub Issues</a>; if you own an older LUMIX, <a href="https://github.com/TomaszBojanowski/gpxcam-t1000e/issues/2" data-licz="github">issue #2</a> is the place.</p>
 <p><a class="button" href="https://buymeacoffee.com/sojer2005">Buy me a coffee</a></p>
@@ -363,6 +363,7 @@
 <li><a href="https://github.com/TomaszBojanowski/gpxcam-website/blob/main/LICENSE" data-licz="github">License: GPL-3.0</a></li>
 </ul>
 <p>This website is part of gpxcam and is licensed under GPL-3.0.</p>
+<p>This page counts visits, clicks and the sections people reach with self-hosted Umami, without cookies.</p>
 <p>The photos © Tomasz Bojanowski, all rights reserved; they are not covered by the GPL.</p>
 <p>LUMIX and Panasonic are trademarks of Panasonic and SenseCAP is a trademark of Seeed. Meshtastic® is a registered trademark of Meshtastic LLC. gpxcam is an independent project and is not affiliated with any of them.</p>
 </div>
@@ -372,6 +373,17 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-licz]");
   if (el && window.umami) umami.track(el.dataset.licz);
 }, true);
+const timers = new Map();
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    clearTimeout(timers.get(e.target));
+    if (e.isIntersecting) timers.set(e.target, setTimeout(() => {
+      io.unobserve(e.target);
+      if (window.umami) umami.track(e.target.dataset.sekcja);
+    }, 2000));
+  }
+}, { rootMargin: "-50% 0px -50% 0px" });
+document.querySelectorAll("[data-sekcja]").forEach((s) => io.observe(s));
 </script>
 </body>
 </html>
