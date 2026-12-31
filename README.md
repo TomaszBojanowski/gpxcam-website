@@ -33,6 +33,7 @@ The photos (`site/images/misia-*`, `site/images/zaragoza-*`, `site/images/barden
 `site/images/javier-*`, `site/images/sos-*`, `site/images/card-camera-*`, `site/images/carry-*`) and the previews of
 the site made from them (`site/preview/*`: for gpxcam-t1000e's README and for shared links) © Tomasz Bojanowski, all
 rights reserved; they are not covered by the GPL.
+The icons of my other apps (`site/apps/*`): Harvest and Beam CC BY-SA 4.0, the others GNU GPL v3.0 or later.
 The outlines on the map: Natural Earth, admin-0 countries 1:50m (public domain, https://www.naturalearthdata.com),
 simplified in `tools/map.mjs`.
 The font Caveat (`site/fonts/caveat.woff2`, cut to the characters the site uses): SIL Open Font License 1.1, see
